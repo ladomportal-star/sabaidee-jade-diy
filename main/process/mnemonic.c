@@ -1050,9 +1050,9 @@ static wordlist_word_result_t select_resolved_word_number(const size_t word_inde
 {
     JADE_ASSERT(word && choose_word_activity && label && text_selection);
 
-    char confirm_word_title[16]; // sufficient
-    const int ret
-        = snprintf(confirm_word_title, sizeof(confirm_word_title), "Confirm word %u", (unsigned int)(word_index + 1));
+    char confirm_word_title[64]; // room for Lao UTF-8
+    const int ret = snprintf(confirm_word_title, sizeof(confirm_word_title),
+        i18n_is_lao() ? "\xe0\xba\xa2\xe0\xba\xb7\xe0\xba\x99\xe0\xba\xa2\xe0\xba\xb1\xe0\xba\x99\xe0\xba\x84\xe0\xba\xb3\xe0\xba\x97\xe0\xba\xb5 %u" : "Confirm word %u", (unsigned int)(word_index + 1));
     JADE_ASSERT(ret > 0 && ret < sizeof(confirm_word_title));
     gui_update_text(label, confirm_word_title);
 
@@ -1238,9 +1238,9 @@ static size_t get_word_number_words(
     while (word_index < nwords) {
         JADE_ASSERT(!wordlist_words[word_index]);
 
-        char title[24];
-        const int ret
-            = snprintf(title, sizeof(title), "Word %u/%u", (unsigned int)(word_index + 1), (unsigned int)nwords);
+        char title[64]; // room for Lao UTF-8
+        const int ret = snprintf(title, sizeof(title), i18n_is_lao() ? "\xe0\xba\x84\xe0\xba\xb3\xe0\xba\x97\xe0\xba\xb5 %u/%u" : "Word %u/%u",
+            (unsigned int)(word_index + 1), (unsigned int)nwords);
         JADE_ASSERT(ret > 0 && ret < sizeof(title));
 
         const char* word = NULL;

@@ -1,4 +1,5 @@
 #ifndef AMALGAMATED_BUILD
+#include "../i18n.h"
 #include "../button_events.h"
 #include "../jade_assert.h"
 #include "../keychain.h"
@@ -117,9 +118,12 @@ static void make_pin_title(const jade_msg_source_t source, const char* base_titl
     JADE_ASSERT(base_title);
     JADE_ASSERT(title && title_len);
 
+    // Sabaidee: translate the built-in base title before it is copied into a RAM buffer
+    // (only built-in text is ever translated - see i18n.h)
+    const char* const base = i18n_translate(base_title);
     const char* const source_name = source == SOURCE_NONE ? NULL : get_interface_ui_name(source);
-    const int ret = source_name ? snprintf(title, title_len, "%s (%s)", base_title, source_name)
-                                : snprintf(title, title_len, "%s", base_title);
+    const int ret = source_name ? snprintf(title, title_len, "%s (%s)", base, source_name)
+                                : snprintf(title, title_len, "%s", base);
     JADE_ASSERT(ret > 0 && (size_t)ret < title_len);
 }
 
@@ -216,7 +220,7 @@ static bool set_pin_get_aeskey(jade_process_t* process, const char* title, uint8
 
         // this is the first pin, copy it and clear screen fields and have the user confirm
         memcpy(pin, digit_entry.digit, sizeof(digit_entry.digit));
-        char confirm_pin_title[40]; // sufficient
+        char confirm_pin_title[96]; // room for Lao UTF-8
         make_pin_title(process->ctx.source, "Confirm PIN", confirm_pin_title, sizeof(confirm_pin_title));
         reset_digit_entry(&digit_entry, confirm_pin_title);
 
@@ -277,7 +281,7 @@ static bool get_pin_load_keys(jade_process_t* process, const bool suppress_pin_c
 
     // Do the pinserver 'getpin' process
     const char* unlock_pin_msg = suppress_pin_change_confirmation ? "Enter Current PIN" : "Unlock Jade";
-    char unlock_pin_title[40]; // sufficient
+    char unlock_pin_title[96]; // room for Lao UTF-8
     make_pin_title(process->ctx.source, unlock_pin_msg, unlock_pin_title, sizeof(unlock_pin_title));
     if (!get_pin_get_aeskey(process, unlock_pin_title, pin, sizeof(pin), aeskey, sizeof(aeskey))) {
         // User abandoned entering PIN, or some sort of server or networking/connection error
@@ -332,7 +336,7 @@ static bool get_pin_load_keys(jade_process_t* process, const bool suppress_pin_c
     if (change_pin_requested) {
         const char* question[] = { "Do you want to", "change your PIN?" };
         if (suppress_pin_change_confirmation || await_yesno_activity("Change PIN", question, 2, true, NULL)) {
-            char new_pin_title[40]; // sufficient
+            char new_pin_title[96]; // room for Lao UTF-8
             make_pin_title(process->ctx.source, "Enter New PIN", new_pin_title, sizeof(new_pin_title));
             if (set_pin_get_aeskey(process, new_pin_title, pin, sizeof(pin), aeskey_new, sizeof(aeskey_new))) {
                 JADE_LOGI("PIN changed on server");
@@ -382,7 +386,7 @@ static bool set_pin_save_keys(jade_process_t* process)
 #endif
 
     // Do the pinserver 'setpin' process
-    char new_pin_title[40]; // sufficient
+    char new_pin_title[96]; // room for Lao UTF-8
     make_pin_title(process->ctx.source, "Enter New PIN", new_pin_title, sizeof(new_pin_title));
     if (!set_pin_get_aeskey(process, new_pin_title, pin, sizeof(pin), aeskey, sizeof(aeskey))) {
         // User abandoned entering PIN, or some sort of server or networking/connection error

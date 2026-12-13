@@ -158,21 +158,23 @@ gui_activity_t* make_connect_to_activity(const char* device_name, const jade_msg
 
     const char* message[] = { NULL, NULL, NULL };
     if (initialisation_source == SOURCE_BLE) {
-        char select_device[32];
-        const int ret = snprintf(select_device, sizeof(select_device), "Select %s on", device_name);
+        char select_device[64]; // room for Lao UTF-8
+        const int ret
+            = snprintf(select_device, sizeof(select_device), i18n_is_lao() ? "\xe0\xbb\x80\xe0\xba\xa5\xe0\xba\xb7\xe0\xba\xad\xe0\xba\x81 %s \xe0\xbb\x83\xe0\xba\x99" : "Select %s on", device_name);
         JADE_ASSERT(ret > 0 && ret < sizeof(select_device));
 
         message[0] = select_device;
         message[1] = "the companion app to";
         message[2] = "pair it";
     } else {
-        char connect_device[32];
-        const int ret = snprintf(connect_device, sizeof(connect_device), "Connect %s", device_name);
+        char connect_device[64]; // room for Lao UTF-8
+        const int ret = snprintf(
+            connect_device, sizeof(connect_device), i18n_is_lao() ? "\xe0\xbb\x80\xe0\xba\x8a\xe0\xba\xb7\xe0\xbb\x88\xe0\xba\xad\xe0\xba\xa1\xe0\xba\x95\xe0\xbb\x8d\xe0\xbb\x88 %s" : "Connect %s", device_name);
         JADE_ASSERT(ret > 0 && ret < sizeof(connect_device));
 
         message[0] = connect_device;
         message[1] = "to a compatible wallet";
-        message[2] = "app";
+        message[2] = i18n_is_lao() ? "\xe0\xba\x97\xe0\xba\xb5\xe0\xbb\x88\xe0\xba\xae\xe0\xba\xad\xe0\xba\x87\xe0\xba\xae\xe0\xba\xb1\xe0\xba\x9a" : "app"; // not via table: "app" is used elsewhere too
     }
 
     return make_show_message_activity(message, 3, device_name, hdrbtns, 2, NULL, 0);

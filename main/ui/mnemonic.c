@@ -1,4 +1,5 @@
 #ifndef AMALGAMATED_BUILD
+#include "../i18n.h"
 #include <string.h>
 
 #include "../button_events.h"
@@ -280,8 +281,10 @@ gui_activity_t* make_confirm_mnemonic_word_activity(gui_view_node_t** text_box, 
     JADE_ASSERT(word_offs);
 
     // Title/hint index (1-based index)
-    char str[32];
-    int ret = snprintf(str, sizeof(str), "Confirm word %u", first_word_index + offset_word_to_confirm + 1);
+    char str[64]; // room for Lao UTF-8
+    int ret = snprintf(str, sizeof(str),
+        i18n_is_lao() ? "\xe0\xba\xa2\xe0\xba\xb7\xe0\xba\x99\xe0\xba\xa2\xe0\xba\xb1\xe0\xba\x99\xe0\xba\x84\xe0\xba\xb3\xe0\xba\x97\xe0\xba\xb5 %u" : "Confirm word %u",
+        first_word_index + offset_word_to_confirm + 1);
     JADE_ASSERT(ret > 0 && ret < sizeof(str));
 
     gui_activity_t* const act = gui_make_activity();

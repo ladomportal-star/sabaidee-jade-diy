@@ -1,4 +1,5 @@
 #ifndef AMALGAMATED_BUILD
+#include "../i18n.h"
 #include <assets_snapshot.h>
 #include <inttypes.h>
 #include <wally_elements.h>
@@ -483,8 +484,9 @@ bool show_btc_transaction_outputs_activity(
 
         const bool is_wallet_output = output_info && (output_info[i].flags & OUTPUT_FLAG_IS_OURS);
 
-        char title[16];
-        int ret = snprintf(title, sizeof(title), "Output %ld/%ld", nDisplayedOutput, nTotalOutputsDisplayed);
+        char title[64]; // room for Lao UTF-8
+        int ret = snprintf(title, sizeof(title), i18n_is_lao() ? "\xe0\xba\xa5\xe0\xba\xb2\xe0\xba\x8d\xe0\xba\x81\xe0\xba\xb2\xe0\xba\x99 %ld/%ld" : "Output %ld/%ld",
+            nDisplayedOutput, nTotalOutputsDisplayed);
         JADE_ASSERT(ret > 0 && ret < sizeof(title));
 
         char amount[32];
@@ -548,8 +550,9 @@ bool show_elements_transaction_outputs_activity(const network_t network_id, cons
 
         const bool is_wallet_output = output_info[i].flags & OUTPUT_FLAG_IS_OURS;
 
-        char title[16];
-        const int ret = snprintf(title, sizeof(title), "Output %ld/%ld", nDisplayedOutput, nTotalOutputsDisplayed);
+        char title[64]; // room for Lao UTF-8
+        const int ret = snprintf(title, sizeof(title), i18n_is_lao() ? "\xe0\xba\xa5\xe0\xba\xb2\xe0\xba\x8d\xe0\xba\x81\xe0\xba\xb2\xe0\xba\x99 %ld/%ld" : "Output %ld/%ld",
+            nDisplayedOutput, nTotalOutputsDisplayed);
         JADE_ASSERT(ret > 0 && ret < sizeof(title));
 
         // Get the address
