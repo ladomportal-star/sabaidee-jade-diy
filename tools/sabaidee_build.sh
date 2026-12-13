@@ -23,6 +23,7 @@ git config --global --add safe.directory "$SRC"
 pushd /opt/esp/idf >/dev/null && . ./export.sh >/dev/null && popd >/dev/null
 
 rm -rf build sdkconfig dist
+python3 tools/check_logos.py   # an oversize logo would crash at boot
 cp "$CONFIG" sdkconfig.defaults
 idf.py set-target esp32s3
 idf.py all

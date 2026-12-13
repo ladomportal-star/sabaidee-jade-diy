@@ -321,7 +321,9 @@ typedef struct {
 } image_deflate_ctx_t;
 
 // Sanity checks
-#define MAX_FLASH_PICTURE_SIZE (198 * 62 * sizeof(uint16_t))
+// Sabaidee: raised from 198x62 (Blockstream logo) to fit the 240x101 Sabaidee splash.
+// Must stay < 65536 as the image header stores the length in two bytes.
+#define MAX_FLASH_PICTURE_SIZE (240 * 135 * sizeof(uint16_t))
 #define MAX_FLASH_ICON_SIZE (200 * 200 / 8)
 
 static int uncompressed_image_stream_writer(void* ctx, uint8_t* uncompressed, size_t towrite)
