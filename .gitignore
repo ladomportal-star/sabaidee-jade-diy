@@ -17,3 +17,5 @@ dist/
 jade_client.egg-info/
 docs/_build/
 **/nvs_flash.bin
+# Sabaidee signing keys - NEVER commit
+*signing_key*.pem

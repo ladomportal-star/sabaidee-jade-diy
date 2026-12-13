@@ -108,7 +108,10 @@ static void ensure_boot_flags(void)
 #ifndef CONFIG_IDF_TARGET_ESP32S3
     esp_efuse_disable_basic_rom_console();
 #endif
-#ifndef CONFIG_JADE_FAKEPROD
+#if !defined(CONFIG_JADE_FAKEPROD) && !defined(CONFIG_SECURE_ENABLE_SECURE_ROM_DL_MODE)
+    // NOTE: Sabaidee 'practice' profile keeps the ROM in *secure* download mode (no flash
+    // reads, signed/encrypted writes only) so spare boards can be re-flashed while learning.
+    // Release profile (CONFIG_SECURE_DISABLE_ROM_DL_MODE) disables download mode completely.
     esp_efuse_disable_rom_download_mode();
 #endif
 #endif
