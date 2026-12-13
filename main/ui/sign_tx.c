@@ -708,7 +708,12 @@ static gui_activity_t* make_final_confirmation_activities(const char* title, con
     // First row, fee amount + ticker
     gui_view_node_t* splitfee;
     const bool is_btc = strcmp(ticker, TICKER_BTC) == 0;
-    gui_make_hsplit(&splitfee, GUI_SPLIT_RELATIVE, 3, 18, is_btc ? 60 : 52, is_btc ? 22 : 30);
+    if (i18n_is_lao()) {
+        // Lao 'Fee:' label (ຄ່າທຳນຽມ:) is ~82px wide - give it a wider column
+        gui_make_hsplit(&splitfee, GUI_SPLIT_RELATIVE, 3, 30, is_btc ? 48 : 40, is_btc ? 22 : 30);
+    } else {
+        gui_make_hsplit(&splitfee, GUI_SPLIT_RELATIVE, 3, 18, is_btc ? 60 : 52, is_btc ? 22 : 30);
+    }
 
     gui_make_text(&node, "Fee:", TFT_WHITE);
     gui_set_align(node, GUI_ALIGN_CENTER, GUI_ALIGN_MIDDLE);
