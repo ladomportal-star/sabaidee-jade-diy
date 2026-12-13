@@ -13,6 +13,8 @@
 #define BLE_ENABLED 0x1
 
 #define GUI_FLAGS_THEMES_MASK 0x7
+#define GUI_FLAGS_LANG_CHOSEN 0x08 // Sabaidee: user has picked a language
+#define GUI_FLAGS_LANG_LAO 0x10 // Sabaidee: show Lao UI
 #define GUI_FLAGS_CAMERA_ROTATED 0x20
 #define GUI_FLAGS_FLIP_ORIENTATION 0x40
 #define GUI_FLAGS_USE_WHEEL_CLICK 0x80

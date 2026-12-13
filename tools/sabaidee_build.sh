@@ -24,6 +24,7 @@ pushd /opt/esp/idf >/dev/null && . ./export.sh >/dev/null && popd >/dev/null
 
 rm -rf build sdkconfig dist
 python3 tools/check_logos.py   # an oversize logo would crash at boot
+python3 tools/mk_lao_strings.py   # validate + regenerate Lao strings (build shows -dirty if out of date)
 cp "$CONFIG" sdkconfig.defaults
 idf.py set-target esp32s3
 idf.py all

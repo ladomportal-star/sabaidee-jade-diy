@@ -80,6 +80,12 @@ typedef enum {
     BTN_DICE_DONE,
     BTN_DICE_EXIT,
 
+    // Sabaidee: language selection
+    BTN_SETTINGS_LANGUAGE,
+    BTN_LANGUAGE_EN,
+    BTN_LANGUAGE_LO,
+    BTN_LANGUAGE_EXIT,
+
     BTN_MNEMONIC_PREV,
     BTN_MNEMONIC_NEXT,
     BTN_MNEMONIC_EXIT,

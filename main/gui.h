@@ -226,6 +226,7 @@ struct __attribute__((__packed__)) view_node_text_data {
     color_t selected_color;
 
     uint32_t font;
+    uint32_t base_font; // font asked for by the caller (font may become LAO_FONT, see i18n.h)
 
     enum gui_horizontal_align halign;
     enum gui_vertical_align valign;

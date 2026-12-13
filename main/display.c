@@ -86,6 +86,7 @@ extern const unsigned char tft_various_symbols[];
 extern const unsigned char jade_symbols_16x16[];
 extern const unsigned char jade_symbols_16x32[];
 extern const unsigned char jade_symbols_24x24[];
+extern const unsigned char tft_LaoFont[];
 
 // Position must match the font constants in display.h
 static const uint8_t* const FONT_DATA[] = {
@@ -97,6 +98,7 @@ static const uint8_t* const FONT_DATA[] = {
     jade_symbols_16x16, // JADE_SYMBOLS_16x16_FONT
     jade_symbols_16x32, // JADE_SYMBOLS_16x32_FONT
     jade_symbols_24x24, // JADE_SYMBOLS_24x24_FONT
+    tft_LaoFont, // LAO_FONT
 };
 
 const color_t TFT_BLACK = 0x0000;
@@ -676,10 +678,14 @@ int display_get_string_width(const char* str)
     const char* tempStrptr = str;
     int charWidth, xDelta;
 
+    const bool lao = (cfont.font == tft_LaoFont);
     while (*tempStrptr) {
         if (get_char_ptr(*tempStrptr++, &fontChar)) {
             charWidth = fontChar.width;
             xDelta = fontChar.xDelta;
+            if (lao && !xDelta) {
+                continue; // Lao combining mark - drawn over the previous letter
+            }
             strWidth += ((charWidth > xDelta) ? charWidth : xDelta) + 1;
         }
     }
@@ -829,6 +835,12 @@ void display_print_in_area(const char* st, int x, int y, const dispWin_t* const 
 
     uint8_t ch;
 
+    // Lao font: combining vowel/tone marks (xDelta == 0) are right-aligned over the
+    // previous letter, which is how Lao is normally set; they do not advance the cursor.
+    const bool lao = (cfont.font == tft_LaoFont);
+    int last_x = TFT_X;
+    int last_w = 0;
+
     for (int i = 0; i < stl; ++i) {
         ch = st[i];
 
@@ -859,7 +871,14 @@ void display_print_in_area(const char* st, int x, int y, const dispWin_t* const 
                 break;
             }
 
-            if (!cfont.x_size) {
+            if (!cfont.x_size && lao && !fontChar.xDelta) {
+                if (fontChar.width) {
+                    fontChar.xOffset = (last_x + last_w - fontChar.width) - TFT_X;
+                    print_proportional_char(TFT_X, TFT_Y, cs);
+                }
+            } else if (!cfont.x_size) {
+                last_x = TFT_X + fontChar.xOffset;
+                last_w = fontChar.width;
                 TFT_X += print_proportional_char(TFT_X, TFT_Y, cs) + 1;
             } else {
                 if ((ch < cfont.offset) || ((ch - cfont.offset) > cfont.numchars)) {

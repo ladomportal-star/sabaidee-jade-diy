@@ -1,4 +1,5 @@
 #ifndef AMALGAMATED_BUILD
+#include "../i18n.h"
 #include <string.h>
 
 #include "../button_events.h"
@@ -388,7 +389,8 @@ gui_activity_t* make_prefs_settings_activity(const bool initialised_and_locked, 
 
     btn_data_t menubtns[] = { { .txt = "Display", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_DISPLAY },
         { .txt = "Idle Timeout", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_IDLE_TIMEOUT },
-        { .txt = "Bluetooth", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_BLE } };
+        { .txt = "Bluetooth", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_BLE },
+        { .txt = "Language", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_LANGUAGE } };
 
     // If qr_mode_network_item status control passed, implies want that button visible
     // Otherwise show 'idle timeout' button
@@ -407,7 +409,21 @@ gui_activity_t* make_prefs_settings_activity(const bool initialised_and_locked, 
         menubtns[2].ev_id = BTN_SETTINGS_CHANGE_PIN;
     }
 
-    return make_menu_activity("Settings", hdrbtns, 2, menubtns, 3);
+    return make_menu_activity("Settings", hdrbtns, 2, menubtns, 4);
+}
+
+// Sabaidee: language menu (labels shown in their own language)
+gui_activity_t* make_language_activity(void)
+{
+    btn_data_t hdrbtns[] = { { .txt = "=", .font = JADE_SYMBOLS_16x16_FONT, .ev_id = BTN_LANGUAGE_EXIT },
+        { .txt = NULL, .font = GUI_DEFAULT_FONT, .ev_id = GUI_BUTTON_EVENT_NONE } };
+
+    btn_data_t menubtns[] = { { .txt = "English", .font = GUI_DEFAULT_FONT, .ev_id = BTN_LANGUAGE_EN },
+        { .txt = "\xe0\xba\xa5\xe0\xba\xb2\xe0\xba\xa7 (Lao)", .font = GUI_DEFAULT_FONT, .ev_id = BTN_LANGUAGE_LO } };
+
+    gui_activity_t* const act = make_menu_activity("Language / \xe0\xba\x9e\xe0\xba\xb2\xe0\xba\xaa\xe0\xba\xb2", hdrbtns, 2, menubtns, 2);
+    gui_set_activity_initial_selection(menubtns[i18n_is_lao() ? 1 : 0].btn);
+    return act;
 }
 
 gui_activity_t* make_display_settings_activity(void)

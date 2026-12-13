@@ -1,0 +1,141 @@
+# Sabaidee Bitcoin - Lao translations
+# Format: English text <TAB> Lao text
+# The English text must match what the firmware shows EXACTLY (case, spaces, punctuation).
+# After editing run:  python3 tools/mk_lao_strings.py   (regenerates main/i18n_lao_table.inc)
+# Recovery-phrase words, addresses and amounts are never translated.
+Welcome to	ຍິນດີຕ້ອນຮັບສູ່
+Setup Type	ປະເພດການຕັ້ງຄ່າ
+Begin Setup	ຕັ້ງຄ່າພື້ນຖານ
+Advanced Setup	ຕັ້ງຄ່າຂັ້ນສູງ
+Setup Method	ວິທີຕັ້ງຄ່າ
+Set Up Jade	ຕັ້ງຄ່າອຸປະກອນ
+Create New Wallet	ສ້າງກະເປົາໃໝ່
+Restore Wallet	ກູ້ຄືນກະເປົາ
+Recover Wallet	ກູ້ຄືນກະເປົາ
+Recovery Phrase	ຄຳກູ້ຄືນ
+12 Words	12 ຄຳ
+24 Words	24 ຄຳ
+12 Words - Dice	12 ຄຳ - ລູກເຕົ໋າ
+24 Words - Dice	24 ຄຳ - ລູກເຕົ໋າ
+Dice Recovery Phrase	ຄຳກູ້ຄືນດ້ວຍລູກເຕົ໋າ
+Dice Rolls	ທອຍລູກເຕົ໋າ
+Dice - 12 Words	ລູກເຕົ໋າ - 12 ຄຳ
+Dice - 24 Words	ລູກເຕົ໋າ - 24 ຄຳ
+Roll a fair 6-sided die	ທອຍລູກເຕົ໋າ 6 ໜ້າ
+Enter every roll.	ປ້ອນທຸກຄັ້ງທີ່ທອຍ.
+Record device random	ບັນທຶກຄຳສຸ່ມຂອງອຸປະກອນ
+words to verify the	ໄວ້ກວດສອບຜົນ
+result later? (optional)	ພາຍຫຼັງບໍ? (ບໍ່ບັງຄັບ)
+Verify Later	ກວດສອບພາຍຫຼັງ
+Device Random	ຄ່າສຸ່ມອຸປະກອນ
+NOT your wallet words.	ບໍ່ແມ່ນຄຳກະເປົາຂອງທ່ານ.
+Only for verifying.	ໃຊ້ກວດສອບເທົ່ານັ້ນ.
+Keep them secret too.	ເກັບເປັນຄວາມລັບເຊັ່ນກັນ.
+Not enough rolls	ທອຍບໍ່ພໍ
+Rolls look uneven.	ຜົນທອຍບໍ່ສະເໝີກັນ.
+Check your die is fair.	ກວດລູກເຕົ໋າວ່າດີບໍ.
+Use these rolls?	ໃຊ້ຜົນທອຍນີ້ບໍ?
+Discard all	ຍົກເລີກທັງໝົດ
+entered rolls?	ຜົນທອຍທີ່ປ້ອນແລ້ວບໍ?
+Invalid dice rolls	ຜົນທອຍບໍ່ຖືກຕ້ອງ
+Undo	ຍ້ອນກັບ
+Done	ສຳເລັດ
+These words are your	ຄຳເຫຼົ່ານີ້ຄືກະເປົາ
+wallet. Keep them	ຂອງທ່ານ. ເກັບຮັກສາໃຫ້
+protected and offline.	ປອດໄພ ແລະ ອອບລາຍ.
+Incorrect. Check your	ບໍ່ຖືກຕ້ອງ. ກວດຄຳ
+recovery phrase and	ກູ້ຄືນຂອງທ່ານ ແລ້ວ
+try again.	ລອງໃໝ່.
+Technical features	ຈະສະແດງຄຸນສົມບັດ
+will be presented.	ດ້ານເຕັກນິກ.
+Proceed with caution.	ກະລຸນາລະມັດລະວັງ.
+Final Word	ຄຳສຸດທ້າຍ
+Invalid recovery phrase	ຄຳກູ້ຄືນບໍ່ຖືກຕ້ອງ
+BIP39 Passphrase	ລະຫັດຜ່ານ BIP39
+Enter Passphrase	ໃສ່ລະຫັດຜ່ານ
+Confirm Passphrase	ຢືນຢັນລະຫັດຜ່ານ
+Continue	ສືບຕໍ່
+Confirm	ຢືນຢັນ
+Yes	ແມ່ນ
+No	ບໍ່
+Skip	ຂ້າມ
+Retry?	ລອງໃໝ່ບໍ?
+Retrying...	ກຳລັງລອງໃໝ່...
+Processing...	ກຳລັງດຳເນີນການ...
+Please try again	ກະລຸນາລອງໃໝ່
+Success	ສຳເລັດ
+Warning	ຄຳເຕືອນ
+Warnings	ຄຳເຕືອນ
+Network Error	ເຄືອຂ່າຍຜິດພາດ
+Options	ຕົວເລືອກ
+Settings	ການຕັ້ງຄ່າ
+Device	ອຸປະກອນ
+Wallet	ກະເປົາ
+Display	ໜ້າຈໍ
+Idle Timeout	ເວລາປິດອັດຕະໂນມັດ
+Bluetooth	ບລູທູດ
+Theme	ສີ
+Brightness	ຄວາມສະຫວ່າງ
+Display Brightness	ຄວາມສະຫວ່າງໜ້າຈໍ
+Flip Orientation	ໝຸນໜ້າຈໍ
+Device Info	ຂໍ້ມູນອຸປະກອນ
+Factory Reset	ລ້າງຄ່າໂຮງງານ
+Reset Jade	ລ້າງອຸປະກອນ
+Reset Jade and erase all	ລ້າງອຸປະກອນ ແລະ ລຶບ
+PIN and wallet data?	PIN ແລະ ຂໍ້ມູນກະເປົາບໍ?
+This cannot be undone!	ບໍ່ສາມາດກູ້ຄືນໄດ້!
+Delete Wallet	ລຶບກະເປົາ
+Firmware Version	ເວີຊັນເຟີມແວ
+Firmware Upgrade	ອັບເດດເຟີມແວ
+Info	ຂໍ້ມູນ
+Legal	ກົດໝາຍ
+Storage	ບ່ອນເກັບຂໍ້ມູນ
+Network Type	ປະເພດເຄືອຂ່າຍ
+Temporary Signer	ເຊັນແບບຊົ່ວຄາວ
+Export Xpub	ສົ່ງອອກ Xpub
+Change PIN	ປ່ຽນ PIN
+Change your PIN	ປ່ຽນ PIN ຂອງທ່ານ
+Enter PIN	ໃສ່ PIN
+Enter New PIN	ໃສ່ PIN ໃໝ່
+Enter Current PIN	ໃສ່ PIN ປັດຈຸບັນ
+Confirm PIN	ຢືນຢັນ PIN
+Incorrect PIN!	PIN ບໍ່ຖືກຕ້ອງ!
+Pin mismatch,	PIN ບໍ່ກົງກັນ,
+Unlock Jade	ປົດລັອກ
+Unlock Jade (USB)	ປົດລັອກ (USB)
+Select Connection	ເລືອກການເຊື່ອມຕໍ່
+Log Out	ອອກຈາກລະບົບ
+Ready	ພ້ອມ
+Open your wallet app.	ເປີດແອັບກະເປົາຂອງທ່ານ.
+If needed, the app	ຖ້າຈຳເປັນ ແອັບຈະ
+will prompt you to	ແຈ້ງໃຫ້ທ່ານ
+connect via USB/BLE.	ເຊື່ອມຕໍ່ຜ່ານ USB/BLE.
+Ready to Pair	ພ້ອມຈັບຄູ່
+Pair Device	ຈັບຄູ່ອຸປະກອນ
+Continue to pair	ສືບຕໍ່ຈັບຄູ່
+Confirmation number	ລະຫັດຢືນຢັນ
+Bluetooth Status	ສະຖານະບລູທູດ
+Enabled	ເປີດ
+Disabled	ປິດ
+Disable	ປິດໃຊ້ງານ
+Status: Enabled	ສະຖານະ: ເປີດ
+Status: Disabled	ສະຖານະ: ປິດ
+Bluetooth will be	ບລູທູດຈະເລີ່ມ
+started on logout	ເມື່ອອອກຈາກລະບົບ
+or disconnection	ຫຼື ຕັດການເຊື່ອມຕໍ່
+Reset Pairings	ລຶບການຈັບຄູ່
+Sign Transaction	ເຊັນທຸລະກຳ
+Sign Message	ເຊັນຂໍ້ຄວາມ
+Sign	ເຊັນ
+Send	ສົ່ງ
+Receive	ຮັບ
+Amount	ຈຳນວນ
+Fee Amount	ຄ່າທຳນຽມ
+Fee:	ຄ່າທຳນຽມ:
+To Address	ຫາທີ່ຢູ່
+Change	ເງິນທອນ
+Verify Address	ກວດສອບທີ່ຢູ່
+Address verified:	ຢືນຢັນທີ່ຢູ່ແລ້ວ:
+Address NOT verified!	ທີ່ຢູ່ບໍ່ໄດ້ຢືນຢັນ!
+Message	ຂໍ້ຄວາມ
+Language	ພາສາ

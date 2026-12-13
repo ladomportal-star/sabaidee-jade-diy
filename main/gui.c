@@ -1,4 +1,5 @@
 #ifndef AMALGAMATED_BUILD
+#include "i18n.h"
 #include <stdarg.h>
 #include <string.h>
 
@@ -303,6 +304,7 @@ void gui_init(TaskHandle_t* gui_h, const bool create_event_loop)
     gui_set_click_event(gui_flags & GUI_FLAGS_USE_WHEEL_CLICK);
     gui_set_highlight_color(gui_flags & GUI_FLAGS_THEMES_MASK);
     gui_set_flipped_orientation(gui_flags & GUI_FLAGS_FLIP_ORIENTATION);
+    i18n_set_locale((gui_flags & GUI_FLAGS_LANG_LAO) ? LOCALE_LO : LOCALE_EN);
 
     // create a blank activity
     current_activity = gui_make_activity();
@@ -1189,6 +1191,32 @@ void gui_make_fill(gui_view_node_t** ptr, color_t color, enum fill_node_kind fil
     }
 }
 
+static inline bool is_text_font(const uint32_t font)
+{
+    return font == DEFAULT_FONT || font == DEJAVU18_FONT || font == DEJAVU24_FONT || font == UBUNTU16_FONT
+        || font == LAO_FONT;
+}
+
+// Sabaidee: translate UI text for the current language and, if the result is Lao,
+// convert it to the Lao font encoding (into buf). Symbol fonts are left untouched.
+// Returns the font to draw with; *shown is the text to store.
+static uint32_t localise_text(
+    const char* text, const uint32_t font, char* buf, const size_t buf_len, const char** shown)
+{
+    if (!is_text_font(font)) {
+        *shown = text;
+        return font;
+    }
+    const char* const translated = i18n_translate(text);
+    if (i18n_has_lao_utf8(translated)) {
+        i18n_lao_utf8_to_font(translated, buf, buf_len);
+        *shown = buf;
+        return LAO_FONT;
+    }
+    *shown = translated;
+    return font == LAO_FONT ? GUI_DEFAULT_FONT : font;
+}
+
 void gui_make_text(gui_view_node_t** ptr, const char* text, color_t color)
 {
     gui_make_text_font(ptr, text, color, GUI_DEFAULT_FONT);
@@ -1203,18 +1231,25 @@ void gui_make_text_font(gui_view_node_t** ptr, const char* text, color_t color, 
     make_view_node(*ptr, TEXT);
     struct view_node_text_data* data = node_get_text_data(*ptr);
 
+    // translate / convert for the current language
+    char localised[GUI_MAX_TEXT_LENGTH];
+    const char* shown = text;
+    const uint32_t draw_font = localise_text(text, font, localised, sizeof(localised), &shown);
+
     // max chars limited to GUI_MAX_TEXT_LENGTH
-    const size_t len = min_u16(GUI_MAX_TEXT_LENGTH, strlen(text) + 1);
+    const size_t len = min_u16(GUI_MAX_TEXT_LENGTH, strlen(shown) + 1);
     data->text = JADE_MALLOC(len);
-    const int ret = snprintf(data->text, len, "%s", text); // cut to len
+    const int ret = snprintf(data->text, len, "%s", shown); // cut to len
     JADE_ASSERT(ret >= 0); // truncation is acceptable here, as is empty string
+    wally_bzero(localised, sizeof(localised));
 
     // by default same color
     data->color = color;
     data->selected_color = color;
 
-    // default font initially
-    data->font = font;
+    // font (LAO_FONT if the text is Lao)
+    data->font = draw_font;
+    data->base_font = font;
 
     // and top-left
     data->halign = GUI_ALIGN_LEFT;
@@ -1718,7 +1753,11 @@ void gui_set_text_font(gui_view_node_t* node, uint32_t font)
 
     // TODO: "validate" the font?
     struct view_node_text_data* data = node_get_text_data(node);
-    data->font = font;
+    data->base_font = font;
+    // keep the Lao font if the text is already Lao and a text font is requested
+    if (!(data->font == LAO_FONT && is_text_font(font))) {
+        data->font = font;
+    }
 }
 
 void gui_set_text_default_font(gui_view_node_t* node) { gui_set_text_font(node, GUI_DEFAULT_FONT); }
@@ -1731,12 +1770,20 @@ static void update_text_node_text(gui_view_node_t* node, const char* text)
     JADE_ASSERT(text);
 
     struct view_node_text_data* data = node_get_text_data(node);
+
+    // translate / convert for the current language
+    char localised[GUI_MAX_TEXT_LENGTH];
+    const char* shown = text;
+    data->font = localise_text(text, data->base_font, localised, sizeof(localised), &shown);
+    text = shown;
+
     const size_t text_length = strlen(text);
     const size_t old_length = strlen(data->text);
     if (text_length <= old_length) {
         // Overwrite the existing string in place
         wally_bzero(data->text, old_length);
         memcpy(data->text, text, text_length);
+        wally_bzero(localised, sizeof(localised));
         return;
     }
 
@@ -1747,6 +1794,7 @@ static void update_text_node_text(gui_view_node_t* node, const char* text)
     data->text = JADE_MALLOC(len);
     const int ret = snprintf(data->text, len, "%s", text);
     JADE_ASSERT(ret >= 0); // truncation is acceptable here, as is empty string
+    wally_bzero(localised, sizeof(localised));
 }
 
 // Takes the gui_mutex, updates the text node, and then only draws the

@@ -76,6 +76,7 @@ extern const color_t TFT_PINK;
 #define JADE_SYMBOLS_16x16_FONT 5
 #define JADE_SYMBOLS_16x32_FONT 6
 #define JADE_SYMBOLS_24x24_FONT 7
+#define LAO_FONT 8 // Sabaidee: Lao + ASCII, see main/i18n.h
 
 void display_init(TaskHandle_t* gui_h);
 bool display_flip_orientation(bool flipped_orientation);

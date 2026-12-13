@@ -190,6 +190,9 @@ gui_activity_t* make_device_settings_activity(void);
 gui_activity_t* make_usbstorage_settings_activity(bool unlocked);
 gui_activity_t* make_authentication_activity(bool initialised_and_pin_unlocked);
 gui_activity_t* make_prefs_settings_activity(bool initialised_and_locked, gui_view_node_t** qr_mode_network_item);
+
+// main/process/language.c
+bool select_ui_language(void);
 gui_activity_t* make_display_settings_activity(void);
 gui_activity_t* make_info_activity(const char* fw_version);
 gui_activity_t* make_device_info_activity(void);
@@ -2310,6 +2313,15 @@ static void handle_settings(const bool startup_menu)
 
         case BTN_SETTINGS_BLE:
             handle_ble();
+            break;
+
+        case BTN_SETTINGS_LANGUAGE:
+            // Sabaidee: choose language, then redraw Settings in that language
+            select_ui_language();
+            act = make_prefs_settings_activity(hw_locked_initialised, hw_qr_mode ? &network_type_item : NULL);
+            if (network_type_item) {
+                update_network_menu_label(network_type_item);
+            }
             break;
 
         case BTN_SETTINGS_CHANGE_PIN:

@@ -45,7 +45,9 @@ void __wrap_abort(void);
 #include "./fonts/jade_symbols_16x32.c"
 #include "./fonts/jade_symbols_24x24.c"
 #include "./fonts/various_symbols.c"
+#include "./fonts/LaoFont.c"
 #include "./gui.c"
+#include "./i18n.c"
 #include "./identity.c"
 #ifndef CONFIG_LIBJADE
 #include "./idletimer.c"
@@ -65,6 +67,7 @@ void __wrap_abort(void);
 #include "./process.c"
 #include "./process/auth_user.c"
 #include "./process/dashboard.c"
+#include "./process/language.c"
 #include "./process/debug_clean.c"
 #include "./process/debug_handshake.c"
 #include "./process/debug_scan_qr.c"

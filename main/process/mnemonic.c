@@ -1,4 +1,5 @@
 #ifndef AMALGAMATED_BUILD
+#include "../i18n.h"
 #include <wally_bip39.h>
 
 #include "../bcur.h"
@@ -33,6 +34,10 @@ typedef enum { MNEMONIC_SIMPLE, MNEMONIC_ADVANCED, WORDLIST_PASSPHRASE } wordlis
 gui_activity_t* make_mnemonic_setup_type_activity(void);
 gui_activity_t* make_mnemonic_setup_method_activity(bool advanced);
 gui_activity_t* make_new_mnemonic_activity(bool advanced);
+// main/process/language.c
+bool ui_language_chosen(void);
+bool select_ui_language(void);
+
 gui_activity_t* make_dice_roll_activity(
     const char* title, gui_view_node_t** status_text, gui_view_node_t** rolls_text);
 gui_activity_t* make_restore_mnemonic_activity(bool temporary_restore);
@@ -453,12 +458,12 @@ static void display_mnemonic_view_only(const size_t nwords, char* mnemonic, cons
 static void update_dice_labels(gui_view_node_t* status_text, gui_view_node_t* rolls_text, const char* rolls,
     const size_t nrolls, const size_t min_rolls)
 {
-    char buf[24];
+    char buf[64]; // room for Lao UTF-8
     int ret;
     if (nrolls < min_rolls) {
-        ret = snprintf(buf, sizeof(buf), "Rolls: %u/%u", (unsigned)nrolls, (unsigned)min_rolls);
+        ret = snprintf(buf, sizeof(buf), i18n_is_lao() ? "\xe0\xba\x97\xe0\xba\xad\xe0\xba\x8d: %u/%u" : "Rolls: %u/%u", (unsigned)nrolls, (unsigned)min_rolls);
     } else {
-        ret = snprintf(buf, sizeof(buf), "Rolls: %u - ready", (unsigned)nrolls);
+        ret = snprintf(buf, sizeof(buf), i18n_is_lao() ? "\xe0\xba\x97\xe0\xba\xad\xe0\xba\x8d: %u - \xe0\xba\x9e\xe0\xbb\x89\xe0\xba\xad\xe0\xba\xa1" : "Rolls: %u - ready", (unsigned)nrolls);
     }
     JADE_ASSERT(ret > 0 && ret < sizeof(buf));
     gui_update_text(status_text, buf);
@@ -500,8 +505,8 @@ static bool mnemonic_new_dice(const size_t nwords, char* mnemonic, const size_t 
     const size_t min_rolls = keychain_dice_min_rolls(nwords);
 
     {
-        char minbuf[32];
-        const int ret = snprintf(minbuf, sizeof(minbuf), "at least %u times.", (unsigned)min_rolls);
+        char minbuf[64]; // room for Lao UTF-8
+        const int ret = snprintf(minbuf, sizeof(minbuf), i18n_is_lao() ? "\xe0\xba\xa2\xe0\xbb\x88\xe0\xba\xb2\xe0\xba\x87\xe0\xbb\x9c\xe0\xbb\x89\xe0\xba\xad\xe0\xba\x8d %u \xe0\xbb\x80\xe0\xba\x97\xe0\xba\xb7\xe0\xbb\x88\xe0\xba\xad." : "at least %u times.", (unsigned)min_rolls);
         JADE_ASSERT(ret > 0 && ret < sizeof(minbuf));
         const char* message[] = { "Roll a fair 6-sided die", minbuf, "Enter every roll." };
         if (!await_continueback_activity("Dice Rolls", message, 3, true, NULL)) {
@@ -560,8 +565,8 @@ static bool mnemonic_new_dice(const size_t nwords, char* mnemonic, const size_t 
             }
         } else if (ev_id == BTN_DICE_DONE) {
             if (nrolls < min_rolls) {
-                char buf[32];
-                const int ret = snprintf(buf, sizeof(buf), "%u more rolls needed", (unsigned)(min_rolls - nrolls));
+                char buf[64]; // room for Lao UTF-8
+                const int ret = snprintf(buf, sizeof(buf), i18n_is_lao() ? "\xe0\xba\x97\xe0\xba\xad\xe0\xba\x8d\xe0\xba\xad\xe0\xba\xb5\xe0\xba\x81 %u \xe0\xbb\x80\xe0\xba\x97\xe0\xba\xb7\xe0\xbb\x88\xe0\xba\xad" : "%u more rolls needed", (unsigned)(min_rolls - nrolls));
                 JADE_ASSERT(ret > 0 && ret < sizeof(buf));
                 await_error_2("Not enough rolls", buf);
                 gui_set_current_activity(act);
@@ -1728,6 +1733,10 @@ void initialise_with_mnemonic(const bool temporary_restore, const bool force_qr_
         if (temporary_restore) {
             act = make_restore_mnemonic_activity(temporary_restore);
         } else {
+            // Sabaidee: ask for the language once, before anything else
+            if (!ui_language_chosen()) {
+                select_ui_language();
+            }
             const char* message[] = { "Welcome to", "Sabaidee Bitcoin", "It's been a while, sound money" };
             if (await_continueback_activity(NULL, message, 3, true, "blkstrm.com/jade")) {
                 act = make_mnemonic_setup_type_activity();
