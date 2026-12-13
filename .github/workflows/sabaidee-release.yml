@@ -2,8 +2,9 @@ name: Sabaidee firmware release
 
 # Builds the T-Display S3 firmware reproducibly, publishes it as a GitHub release
 # with SHA256SUMS, and deploys the web installer to GitHub Pages.
-#   - Push a tag like  sabaidee-v1.0.0  to make a release.
-#   - Or run it by hand (Actions tab -> Run workflow) for a test build (no release).
+#   - Push a tag like  sabaidee-v1.0.0  to make a release (GitHub release + installer).
+#   - Or run it by hand (Actions tab -> Run workflow): test build, installer page is
+#     updated so you can flash it from the browser, but no GitHub release is made.
 
 on:
   push:
@@ -56,6 +57,7 @@ jobs:
           cp dist/sabaidee-tdisplays3.bin dist/SHA256SUMS site/
           sed "s/__VERSION__/$(cat dist/VERSION)/" installer/manifest.json > site/manifest.json
           echo "${{ github.server_url }}/${{ github.repository }}" > site/source.txt
+          if [[ "${GITHUB_REF}" == refs/tags/sabaidee-v* ]]; then echo release > site/channel.txt; else echo test > site/channel.txt; fi
           # self-host esp-web-tools, only if the npm tarball matches the pinned hash
           npm pack "esp-web-tools@${EWT_VERSION}" --silent
           echo "${EWT_TGZ_SHA256}  esp-web-tools-${EWT_VERSION}.tgz" | sha256sum -c -
@@ -63,7 +65,6 @@ jobs:
           cp -r package/dist/web site/esp-web-tools
 
       - uses: actions/upload-pages-artifact@v3
-        if: startsWith(github.ref, 'refs/tags/sabaidee-v')
         with:
           path: site
 
@@ -78,7 +79,6 @@ jobs:
             --notes "Built by GitHub Actions from commit ${GITHUB_SHA} with the pinned build image. Verify: see docs/SABAIDEE_VERIFY_BUILD.md. SHA256: $(cat dist/SHA256SUMS | tr '\n' ' ')"
 
   deploy-installer:
-    if: startsWith(github.ref, 'refs/tags/sabaidee-v')
     needs: build
     runs-on: ubuntu-latest
     environment:

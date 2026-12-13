@@ -33,6 +33,7 @@
     <img src="logo.png" alt="Sabaidee Bitcoin">
     <h1>Firmware installer</h1>
     <p class="sub">LilyGO T-Display S3 · version <span id="ver">…</span></p>
+    <p id="testbadge" style="display:none;margin:10px auto 0;max-width:460px;background:#3a2606;border:1px solid #7a4f0c;color:#ffc56b;border-radius:10px;padding:8px 12px;font-size:14px">TEST BUILD – for testing only. Use test wallets, never real savings.</p>
   </header>
 
   <section class="card install">
@@ -85,6 +86,7 @@
     const line = t.split('\n').find(l => l.trim().endsWith('sabaidee-tdisplays3.bin'));
     document.getElementById('sha').textContent = line ? line.split(/\s+/)[0] : 'not available';
   }).catch(() => { document.getElementById('sha').textContent = 'not available'; });
+  fetch('channel.txt').then(r => r.text()).then(c => { if (c.trim() !== 'release') document.getElementById('testbadge').style.display = 'block'; }).catch(() => {});
   fetch('source.txt').then(r => r.text()).then(u => { const a = document.getElementById('src'); a.href = u.trim(); a.textContent = u.trim(); }).catch(() => {});
 </script>
 </body>
