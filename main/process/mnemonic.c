@@ -32,7 +32,9 @@ typedef enum { MNEMONIC_SIMPLE, MNEMONIC_ADVANCED, WORDLIST_PASSPHRASE } wordlis
 // main/ui/mnemonic.c
 gui_activity_t* make_mnemonic_setup_type_activity(void);
 gui_activity_t* make_mnemonic_setup_method_activity(bool advanced);
-gui_activity_t* make_new_mnemonic_activity(void);
+gui_activity_t* make_new_mnemonic_activity(bool advanced);
+gui_activity_t* make_dice_roll_activity(
+    const char* title, gui_view_node_t** status_text, gui_view_node_t** rolls_text);
 gui_activity_t* make_restore_mnemonic_activity(bool temporary_restore);
 gui_activity_t* make_restore_mnemonic_method_activity(size_t nwords);
 
@@ -418,6 +420,199 @@ static bool mnemonic_new(const size_t nwords, char* mnemonic, const size_t mnemo
     JADE_WALLY_VERIFY(wally_free_string(new_mnemonic));
 
     return mnemonic_confirmed;
+}
+
+// Show mnemonic words without the confirmation quiz (used for the
+// 'device random words' a user may record to verify a dice seed later).
+// NOTE: this function replaces spaces with \0's in the passed mnemonic!
+static void display_mnemonic_view_only(const size_t nwords, char* mnemonic, const size_t mnemonic_len)
+{
+    JADE_ASSERT(is_valid_mnemonic_length(nwords) && mnemonic);
+
+    uint16_t word_offs[MNEMONIC_MAXWORDS];
+    change_mnemonic_word_separator(mnemonic, mnemonic_len, ' ', '\0', word_offs, nwords);
+
+    gui_activity_t* first_activity = NULL;
+    gui_activity_t* last_activity = NULL;
+    make_show_mnemonic_activities(&first_activity, &last_activity, mnemonic, word_offs, nwords);
+    JADE_ASSERT(first_activity && last_activity);
+    gui_set_current_activity(first_activity);
+
+    while (true) {
+        int32_t ev_id = ESP_EVENT_ANY_ID;
+        if (sync_await_single_event(GUI_BUTTON_EVENT, ESP_EVENT_ANY_ID, NULL, &ev_id, NULL, 0) != ESP_OK) {
+            continue;
+        }
+        if (ev_id == BTN_MNEMONIC_EXIT || ev_id == BTN_MNEMONIC_VERIFY) {
+            break;
+        }
+    }
+}
+
+// Update the dice-entry status and 'recent rolls' labels
+static void update_dice_labels(gui_view_node_t* status_text, gui_view_node_t* rolls_text, const char* rolls,
+    const size_t nrolls, const size_t min_rolls)
+{
+    char buf[24];
+    int ret;
+    if (nrolls < min_rolls) {
+        ret = snprintf(buf, sizeof(buf), "Rolls: %u/%u", (unsigned)nrolls, (unsigned)min_rolls);
+    } else {
+        ret = snprintf(buf, sizeof(buf), "Rolls: %u - ready", (unsigned)nrolls);
+    }
+    JADE_ASSERT(ret > 0 && ret < sizeof(buf));
+    gui_update_text(status_text, buf);
+
+    // Show (up to) the last 12 rolls, spaced
+    const size_t shown = nrolls < 12 ? nrolls : 12;
+    char recent[2 * 12 + 1];
+    size_t pos = 0;
+    for (size_t i = nrolls - shown; i < nrolls; ++i) {
+        recent[pos++] = rolls[i];
+        recent[pos++] = ' ';
+    }
+    recent[pos ? pos - 1 : 0] = '\0';
+    gui_update_text(rolls_text, recent);
+}
+
+// Very rough sanity check of the rolls - warn (do not block) if any face never appears,
+// or if any face appears much more than expected (> 2x the fair average).
+static bool dice_rolls_look_suspicious(const char* rolls, const size_t nrolls)
+{
+    size_t counts[6] = { 0 };
+    for (size_t i = 0; i < nrolls; ++i) {
+        ++counts[rolls[i] - '1'];
+    }
+    for (size_t f = 0; f < 6; ++f) {
+        if (counts[f] == 0 || counts[f] * 6 > nrolls * 2) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Create a new mnemonic from physical d6 dice rolls entered by the user.
+// Entropy = Coldcard-style mix of device randomness and the rolls (see keychain.h).
+// NOTE: only the English wordlist is supported.
+static bool mnemonic_new_dice(const size_t nwords, char* mnemonic, const size_t mnemonic_len)
+{
+    JADE_ASSERT(is_valid_mnemonic_length(nwords) && mnemonic && mnemonic_len == MNEMONIC_BUFLEN);
+    const size_t min_rolls = keychain_dice_min_rolls(nwords);
+
+    {
+        char minbuf[32];
+        const int ret = snprintf(minbuf, sizeof(minbuf), "at least %u times.", (unsigned)min_rolls);
+        JADE_ASSERT(ret > 0 && ret < sizeof(minbuf));
+        const char* message[] = { "Roll a fair 6-sided die", minbuf, "Enter every roll." };
+        if (!await_continueback_activity("Dice Rolls", message, 3, true, NULL)) {
+            return false;
+        }
+    }
+
+    // 32 bytes from the device RNG - mixed with the dice so the seed is safe if either source is good
+    uint8_t device_entropy[DICE_DEVICE_ENTROPY_LEN];
+    SENSITIVE_PUSH(device_entropy, sizeof(device_entropy));
+    get_random(device_entropy, sizeof(device_entropy));
+
+    // Optionally show the device random part as 24 words, so the final phrase can be
+    // recomputed offline from these words plus the rolls (as Coldcard 'View TRNG Words').
+    {
+        const char* message[] = { "Record device random", "words to verify the", "result later? (optional)" };
+        if (await_yesno_activity("Verify Later", message, 3, false, NULL)) {
+            char* device_words = NULL;
+            JADE_WALLY_VERIFY(bip39_mnemonic_from_bytes(NULL, device_entropy, sizeof(device_entropy), &device_words));
+            const size_t device_words_len = strnlen(device_words, MNEMONIC_BUFLEN);
+            SENSITIVE_PUSH(device_words, device_words_len);
+            {
+                const char* warn[] = { "NOT your wallet words.", "Only for verifying.", "Keep them secret too." };
+                (void)await_continueback_activity("Device Random", warn, 3, true, NULL);
+            }
+            display_mnemonic_view_only(MNEMONIC_MAXWORDS, device_words, device_words_len);
+            SENSITIVE_POP(device_words);
+            JADE_WALLY_VERIFY(wally_free_string(device_words));
+        }
+    }
+
+    char rolls[DICE_MAX_ROLLS + 1];
+    SENSITIVE_PUSH(rolls, sizeof(rolls));
+    size_t nrolls = 0;
+    rolls[0] = '\0';
+
+    gui_view_node_t* status_text = NULL;
+    gui_view_node_t* rolls_text = NULL;
+    gui_activity_t* const act = make_dice_roll_activity(
+        nwords == 12 ? "Dice - 12 Words" : "Dice - 24 Words", &status_text, &rolls_text);
+    update_dice_labels(status_text, rolls_text, rolls, nrolls, min_rolls);
+    gui_set_current_activity(act);
+
+    bool result = false;
+    bool finished = false;
+    while (!finished) {
+        const int32_t ev_id = gui_activity_wait_button(act, BTN_EVENT_TIMEOUT);
+        if (ev_id >= BTN_DICE_1 && ev_id <= BTN_DICE_6) {
+            if (nrolls < DICE_MAX_ROLLS) {
+                rolls[nrolls++] = (char)('1' + (ev_id - BTN_DICE_1));
+                rolls[nrolls] = '\0';
+            }
+        } else if (ev_id == BTN_DICE_UNDO) {
+            if (nrolls) {
+                rolls[--nrolls] = '\0';
+            }
+        } else if (ev_id == BTN_DICE_DONE) {
+            if (nrolls < min_rolls) {
+                char buf[32];
+                const int ret = snprintf(buf, sizeof(buf), "%u more rolls needed", (unsigned)(min_rolls - nrolls));
+                JADE_ASSERT(ret > 0 && ret < sizeof(buf));
+                await_error_2("Not enough rolls", buf);
+                gui_set_current_activity(act);
+            } else if (dice_rolls_look_suspicious(rolls, nrolls)) {
+                const char* message[] = { "Rolls look uneven.", "Check your die is fair.", "Use these rolls?" };
+                if (await_yesno_activity("Dice Rolls", message, 3, false, NULL)) {
+                    finished = true;
+                } else {
+                    gui_set_current_activity(act);
+                }
+            } else {
+                finished = true;
+            }
+            if (finished) {
+                char* new_mnemonic = NULL;
+                if (keychain_get_new_mnemonic_from_dice(
+                        device_entropy, sizeof(device_entropy), rolls, nrolls, nwords, &new_mnemonic)) {
+                    JADE_ASSERT(new_mnemonic);
+                    const size_t new_mnemonic_len = strnlen(new_mnemonic, MNEMONIC_BUFLEN);
+                    SENSITIVE_PUSH(new_mnemonic, new_mnemonic_len);
+                    JADE_ASSERT(new_mnemonic_len < MNEMONIC_BUFLEN);
+                    strcpy(mnemonic, new_mnemonic);
+
+                    // Same view-and-confirm flow as a device-generated phrase
+                    result = display_confirm_mnemonic(nwords, new_mnemonic, new_mnemonic_len);
+
+                    SENSITIVE_POP(new_mnemonic);
+                    JADE_WALLY_VERIFY(wally_free_string(new_mnemonic));
+                } else {
+                    await_error("Invalid dice rolls");
+                }
+            }
+            continue;
+        } else if (ev_id == BTN_DICE_EXIT) {
+            if (!nrolls) {
+                break;
+            }
+            const char* message[] = { "Discard all", "entered rolls?" };
+            if (await_yesno_activity("Dice Rolls", message, 2, false, NULL)) {
+                break;
+            }
+            gui_set_current_activity(act);
+        } else {
+            continue;
+        }
+        update_dice_labels(status_text, rolls_text, rolls, nrolls, min_rolls);
+    }
+
+    SENSITIVE_POP(rolls);
+    SENSITIVE_POP(device_entropy);
+    return result;
 }
 
 // NOTE: only the English wordlist is supported.
@@ -1586,7 +1781,7 @@ void initialise_with_mnemonic(const bool temporary_restore, const bool force_qr_
                 continue;
 
             case BTN_NEW_MNEMONIC:
-                act = make_new_mnemonic_activity();
+                act = make_new_mnemonic_activity(advanced_mode);
                 continue;
 
             case BTN_RESTORE_MNEMONIC:
@@ -1600,6 +1795,14 @@ void initialise_with_mnemonic(const bool temporary_restore, const bool force_qr_
 
             case BTN_NEW_MNEMONIC_24:
                 got_mnemonic = mnemonic_new(24, mnemonic, sizeof(mnemonic));
+                break;
+
+            case BTN_NEW_MNEMONIC_DICE_12:
+                got_mnemonic = mnemonic_new_dice(12, mnemonic, sizeof(mnemonic));
+                break;
+
+            case BTN_NEW_MNEMONIC_DICE_24:
+                got_mnemonic = mnemonic_new_dice(24, mnemonic, sizeof(mnemonic));
                 break;
 
             case BTN_RESTORE_MNEMONIC_12:

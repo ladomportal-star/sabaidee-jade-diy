@@ -58,6 +58,22 @@ bool keychain_is_network_type_consistent(const network_type_t network_type);
 
 // mnemonic returned should be freed by caller with wally_free_string
 void keychain_get_new_mnemonic(char** mnemonic, size_t nwords);
+
+// Dice-roll seed generation, mixed with device randomness.
+// Uses the same construction as Coldcard's 'seed mixing' so it can be verified
+// offline with Coldcard's public-domain verify_seed_mix.py (or tools/verify_dice_seed.py):
+//   user    = SHA256("CC" 0x01 "D" || rolls_ascii)
+//   mix     = "CC" 0x01 "S" "M" "D" || device_random(32) || user
+//   entropy = SHA256(SHA256(mix))   - 12 words: first 16 bytes, 24 words: all 32
+// The seed is unpredictable if EITHER the device RNG OR the dice are good.
+// 'rolls' must contain only the characters '1'..'6'.
+#define DICE_MIN_ROLLS_12_WORDS 50
+#define DICE_MIN_ROLLS_24_WORDS 99
+#define DICE_MAX_ROLLS 256
+#define DICE_DEVICE_ENTROPY_LEN 32
+size_t keychain_dice_min_rolls(size_t nwords);
+bool keychain_get_new_mnemonic_from_dice(const uint8_t* device_entropy, size_t device_entropy_len, const char* rolls,
+    size_t nrolls, size_t nwords, char** mnemonic);
 WARN_UNUSED_RESULT bool keychain_get_new_privatekey(uint8_t* privatekey, size_t size);
 
 bool keychain_has_pin(void);

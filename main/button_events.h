@@ -66,6 +66,19 @@ typedef enum {
     BTN_NEW_MNEMONIC,
     BTN_NEW_MNEMONIC_12,
     BTN_NEW_MNEMONIC_24,
+    BTN_NEW_MNEMONIC_DICE_12,
+    BTN_NEW_MNEMONIC_DICE_24,
+
+    // Dice-roll entropy entry - BTN_DICE_1 .. BTN_DICE_6 must be contiguous
+    BTN_DICE_1,
+    BTN_DICE_2,
+    BTN_DICE_3,
+    BTN_DICE_4,
+    BTN_DICE_5,
+    BTN_DICE_6,
+    BTN_DICE_UNDO,
+    BTN_DICE_DONE,
+    BTN_DICE_EXIT,
 
     BTN_MNEMONIC_PREV,
     BTN_MNEMONIC_NEXT,

@@ -13,6 +13,7 @@
 #include <sodium/crypto_verify_32.h>
 #include <string.h>
 #include <wally_bip39.h>
+#include <wally_crypto.h>
 #include <wally_elements.h>
 
 // Size of keydata_t elements - ext-key, ga-path, master-blinding-key
@@ -283,6 +284,67 @@ void keychain_get_new_mnemonic(char** mnemonic, const size_t nwords)
     SENSITIVE_POP(entropy);
     JADE_WALLY_VERIFY(wret);
     JADE_WALLY_VERIFY(bip39_mnemonic_validate(NULL, *mnemonic));
+}
+
+size_t keychain_dice_min_rolls(const size_t nwords)
+{
+    JADE_ASSERT(nwords == 12 || nwords == 24);
+    return nwords == 12 ? DICE_MIN_ROLLS_12_WORDS : DICE_MIN_ROLLS_24_WORDS;
+}
+
+// Create a mnemonic from user-supplied d6 dice rolls mixed with device randomness.
+// See keychain.h for the exact (Coldcard-compatible) construction.
+bool keychain_get_new_mnemonic_from_dice(const uint8_t* device_entropy, const size_t device_entropy_len,
+    const char* rolls, const size_t nrolls, const size_t nwords, char** mnemonic)
+{
+    JADE_ASSERT(device_entropy);
+    JADE_ASSERT(device_entropy_len == DICE_DEVICE_ENTROPY_LEN);
+    JADE_ASSERT(rolls);
+    JADE_INIT_OUT_PPTR(mnemonic);
+    JADE_ASSERT(nwords == 12 || nwords == 24);
+
+    if (nrolls < keychain_dice_min_rolls(nwords) || nrolls > DICE_MAX_ROLLS) {
+        return false;
+    }
+    for (size_t i = 0; i < nrolls; ++i) {
+        if (rolls[i] < '1' || rolls[i] > '6') {
+            return false;
+        }
+    }
+
+    // user = SHA256("CC\x01" "D" || rolls)
+    static const uint8_t user_tag[] = { 'C', 'C', 0x01, 'D' };
+    uint8_t buf[sizeof(user_tag) + DICE_MAX_ROLLS];
+    SENSITIVE_PUSH(buf, sizeof(buf));
+    memcpy(buf, user_tag, sizeof(user_tag));
+    memcpy(buf + sizeof(user_tag), rolls, nrolls);
+    uint8_t user[SHA256_LEN];
+    SENSITIVE_PUSH(user, sizeof(user));
+    JADE_WALLY_VERIFY(wally_sha256(buf, sizeof(user_tag) + nrolls, user, sizeof(user)));
+
+    // mix = "CC\x01" "S" "M" "D" || device_entropy(32) || user(32)
+    static const uint8_t mix_tag[] = { 'C', 'C', 0x01, 'S', 'M', 'D' };
+    uint8_t mix[sizeof(mix_tag) + DICE_DEVICE_ENTROPY_LEN + SHA256_LEN];
+    SENSITIVE_PUSH(mix, sizeof(mix));
+    memcpy(mix, mix_tag, sizeof(mix_tag));
+    memcpy(mix + sizeof(mix_tag), device_entropy, DICE_DEVICE_ENTROPY_LEN);
+    memcpy(mix + sizeof(mix_tag) + DICE_DEVICE_ENTROPY_LEN, user, sizeof(user));
+
+    // entropy = SHA256(SHA256(mix))
+    uint8_t hash[SHA256_LEN];
+    SENSITIVE_PUSH(hash, sizeof(hash));
+    JADE_WALLY_VERIFY(wally_sha256d(mix, sizeof(mix), hash, sizeof(hash)));
+
+    const size_t entropy_len = nwords == 12 ? BIP39_ENTROPY_LEN_128 : BIP39_ENTROPY_LEN_256;
+    const int wret = bip39_mnemonic_from_bytes(NULL, hash, entropy_len, mnemonic);
+
+    SENSITIVE_POP(hash);
+    SENSITIVE_POP(mix);
+    SENSITIVE_POP(user);
+    SENSITIVE_POP(buf);
+    JADE_WALLY_VERIFY(wret);
+    JADE_WALLY_VERIFY(bip39_mnemonic_validate(NULL, *mnemonic));
+    return true;
 }
 
 // Derive master key from given seed

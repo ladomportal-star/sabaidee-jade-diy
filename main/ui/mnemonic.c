@@ -29,11 +29,10 @@ gui_activity_t* make_mnemonic_setup_method_activity(const bool advanced)
     btn_data_t hdrbtns[] = { { .txt = "=", .font = JADE_SYMBOLS_16x16_FONT, .ev_id = BTN_MNEMONIC_TYPE },
         { .txt = NULL, .font = GUI_DEFAULT_FONT, .ev_id = GUI_BUTTON_EVENT_NONE } };
 
-    // In advanced mode offer 12/14 word new-mnemonics.
-    // Go straight to 12-word new-mnemonic setup in basic case.
-    btn_data_t menubtns[] = { { .txt = "Create New Wallet",
-                                  .font = GUI_DEFAULT_FONT,
-                                  .ev_id = advanced ? BTN_NEW_MNEMONIC : BTN_NEW_MNEMONIC_12 },
+    // Both modes go to the 'new recovery phrase' menu:
+    //   basic    - 12/24 words from the device RNG (as stock Jade)
+    //   advanced - 12/24 words from physical dice rolls (as Coldcard)
+    btn_data_t menubtns[] = { { .txt = "Create New Wallet", .font = GUI_DEFAULT_FONT, .ev_id = BTN_NEW_MNEMONIC },
         { .txt = "Restore Wallet", .font = GUI_DEFAULT_FONT, .ev_id = BTN_RESTORE_MNEMONIC } };
 
     gui_activity_t* const act
@@ -45,19 +44,83 @@ gui_activity_t* make_mnemonic_setup_method_activity(const bool advanced)
     return act;
 }
 
-gui_activity_t* make_new_mnemonic_activity(void)
+gui_activity_t* make_new_mnemonic_activity(const bool advanced)
 {
     btn_data_t hdrbtns[] = { { .txt = "=", .font = JADE_SYMBOLS_16x16_FONT, .ev_id = BTN_MNEMONIC_METHOD },
         { .txt = NULL, .font = GUI_DEFAULT_FONT, .ev_id = GUI_BUTTON_EVENT_NONE } };
 
-    btn_data_t menubtns[] = { { .txt = "12 Words", .font = GUI_DEFAULT_FONT, .ev_id = BTN_NEW_MNEMONIC_12 },
-        { .txt = "24 Words", .font = GUI_DEFAULT_FONT, .ev_id = BTN_NEW_MNEMONIC_24 } };
+    btn_data_t menubtns[] = {
+        { .txt = advanced ? "12 Words - Dice" : "12 Words",
+            .font = GUI_DEFAULT_FONT,
+            .ev_id = advanced ? BTN_NEW_MNEMONIC_DICE_12 : BTN_NEW_MNEMONIC_12 },
+        { .txt = advanced ? "24 Words - Dice" : "24 Words",
+            .font = GUI_DEFAULT_FONT,
+            .ev_id = advanced ? BTN_NEW_MNEMONIC_DICE_24 : BTN_NEW_MNEMONIC_24 },
+    };
 
-    gui_activity_t* const act = make_menu_activity("Recovery Phrase", hdrbtns, 2, menubtns, 2);
+    gui_activity_t* const act
+        = make_menu_activity(advanced ? "Dice Recovery Phrase" : "Recovery Phrase", hdrbtns, 2, menubtns, 2);
 
     // Set the initially selected item to the '12 words' button
     gui_set_activity_initial_selection(menubtns[0].btn);
 
+    return act;
+}
+
+// Dice-roll entry screen:
+//   title bar with back/exit
+//   status line  - "Rolls: n/min"
+//   recent rolls - last few values entered
+//   [1] [2] [3]
+//   [4] [5] [6]
+//   [Undo] [Done]
+gui_activity_t* make_dice_roll_activity(
+    const char* title, gui_view_node_t** status_text, gui_view_node_t** rolls_text)
+{
+    JADE_ASSERT(title);
+    JADE_INIT_OUT_PPTR(status_text);
+    JADE_INIT_OUT_PPTR(rolls_text);
+
+    btn_data_t hdrbtns[] = { { .txt = "=", .font = JADE_SYMBOLS_16x16_FONT, .ev_id = BTN_DICE_EXIT },
+        { .txt = NULL, .font = GUI_DEFAULT_FONT, .ev_id = GUI_BUTTON_EVENT_NONE } };
+
+    gui_activity_t* const act = gui_make_activity();
+    gui_view_node_t* const parent = add_title_bar(act, title, hdrbtns, 2, NULL);
+    gui_view_node_t* node;
+
+    gui_view_node_t* vsplit;
+    gui_make_vsplit(&vsplit, GUI_SPLIT_RELATIVE, 5, 16, 16, 23, 23, 22);
+    gui_set_parent(vsplit, parent);
+
+    // Status: roll count vs required minimum
+    gui_make_fill(&node, TFT_BLACK, FILL_PLAIN, vsplit);
+    gui_make_text(status_text, "", TFT_WHITE);
+    gui_set_align(*status_text, GUI_ALIGN_CENTER, GUI_ALIGN_MIDDLE);
+    gui_set_parent(*status_text, node);
+
+    // Most recent rolls, so the user can spot a mis-entry
+    gui_make_fill(&node, TFT_BLACK, FILL_PLAIN, vsplit);
+    gui_make_text(rolls_text, "", TFT_LIGHTGREY);
+    gui_set_align(*rolls_text, GUI_ALIGN_CENTER, GUI_ALIGN_MIDDLE);
+    gui_set_parent(*rolls_text, node);
+
+    // Dice face buttons
+    btn_data_t row1[] = { { .txt = "1", .font = GUI_DEFAULT_FONT, .ev_id = BTN_DICE_1, .borders = GUI_BORDER_ALL },
+        { .txt = "2", .font = GUI_DEFAULT_FONT, .ev_id = BTN_DICE_2, .borders = GUI_BORDER_ALL },
+        { .txt = "3", .font = GUI_DEFAULT_FONT, .ev_id = BTN_DICE_3, .borders = GUI_BORDER_ALL } };
+    add_buttons(vsplit, UI_ROW, row1, 3);
+
+    btn_data_t row2[] = { { .txt = "4", .font = GUI_DEFAULT_FONT, .ev_id = BTN_DICE_4, .borders = GUI_BORDER_ALL },
+        { .txt = "5", .font = GUI_DEFAULT_FONT, .ev_id = BTN_DICE_5, .borders = GUI_BORDER_ALL },
+        { .txt = "6", .font = GUI_DEFAULT_FONT, .ev_id = BTN_DICE_6, .borders = GUI_BORDER_ALL } };
+    add_buttons(vsplit, UI_ROW, row2, 3);
+
+    btn_data_t ftrbtns[]
+        = { { .txt = "Undo", .font = GUI_DEFAULT_FONT, .ev_id = BTN_DICE_UNDO, .borders = GUI_BORDER_TOPRIGHT },
+              { .txt = "Done", .font = GUI_DEFAULT_FONT, .ev_id = BTN_DICE_DONE, .borders = GUI_BORDER_TOPLEFT } };
+    add_buttons(vsplit, UI_ROW, ftrbtns, 2);
+
+    gui_set_activity_initial_selection(row1[0].btn);
     return act;
 }
 
