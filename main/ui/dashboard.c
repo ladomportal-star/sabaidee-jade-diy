@@ -387,26 +387,27 @@ gui_activity_t* make_prefs_settings_activity(const bool initialised_and_locked, 
     btn_data_t hdrbtns[] = { { .txt = "=", .font = JADE_SYMBOLS_16x16_FONT, .ev_id = BTN_SETTINGS_PREFS_EXIT },
         { .txt = NULL, .font = GUI_DEFAULT_FONT, .ev_id = GUI_BUTTON_EVENT_NONE } };
 
-    btn_data_t menubtns[] = { { .txt = "Display", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_DISPLAY },
+    // Sabaidee: Language first, so it is easy to find in either language
+    btn_data_t menubtns[] = { { .txt = "Language", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_LANGUAGE },
+        { .txt = "Display", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_DISPLAY },
         { .txt = "Idle Timeout", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_IDLE_TIMEOUT },
-        { .txt = "Bluetooth", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_BLE },
-        { .txt = "Language", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_LANGUAGE } };
+        { .txt = "Bluetooth", .font = GUI_DEFAULT_FONT, .ev_id = BTN_SETTINGS_BLE } };
 
     // If qr_mode_network_item status control passed, implies want that button visible
     // Otherwise show 'idle timeout' button
     if (network_type_item) {
         gui_make_text(network_type_item, "Network:", TFT_WHITE);
         gui_set_align(*network_type_item, GUI_ALIGN_CENTER, GUI_ALIGN_MIDDLE);
-        menubtns[1].txt = NULL;
-        menubtns[1].content = *network_type_item;
-        menubtns[1].ev_id = BTN_SETTINGS_NETWORK_TYPE;
+        menubtns[2].txt = NULL;
+        menubtns[2].content = *network_type_item;
+        menubtns[2].ev_id = BTN_SETTINGS_NETWORK_TYPE;
     }
 
     // If Jade is initialised and locked, show the 'change_pin' option.
     // If not (ie. is unlocked, or is uninitialised) show the ble option.
     if (initialised_and_locked) {
-        menubtns[2].txt = "Change PIN";
-        menubtns[2].ev_id = BTN_SETTINGS_CHANGE_PIN;
+        menubtns[3].txt = "Change PIN";
+        menubtns[3].ev_id = BTN_SETTINGS_CHANGE_PIN;
     }
 
     return make_menu_activity("Settings", hdrbtns, 2, menubtns, 4);
