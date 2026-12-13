@@ -1,5 +1,6 @@
 #ifndef AMALGAMATED_BUILD
 #include "../button_events.h"
+#include "../i18n.h"
 #include "../jade_assert.h"
 #include "../ui.h"
 
@@ -11,6 +12,7 @@ void await_qr_help_activity(const char* url);
 
 // absolute, appropriate for font being used and adjusted slightly for larger screens
 #define MESSAGE_LINE_ROW_HEIGHT (CONFIG_DISPLAY_HEIGHT >= 150 ? 22 : 20)
+#define LAO_MESSAGE_LINE_ROW_HEIGHT 26
 
 // Helper to update dynamic menu item label (name: value)
 void update_menu_item(gui_view_node_t* node, const char* label, const char* value)
@@ -335,7 +337,18 @@ gui_activity_t* make_show_message_activity(const char* message[], const size_t m
         JADE_ASSERT(ypct > 50 && ypct <= 100); // sanity check
         const size_t yextent = (ypct * CONFIG_DISPLAY_HEIGHT) / 100;
 
-        const size_t h = MESSAGE_LINE_ROW_HEIGHT; // each text line height, appropriate for the default font height
+        // each text line height, appropriate for the default font height
+        size_t h = MESSAGE_LINE_ROW_HEIGHT;
+        if (i18n_is_lao()) {
+            // Lao glyphs are taller (vowel/tone marks above and below) - use taller rows when they fit
+            h = LAO_MESSAGE_LINE_ROW_HEIGHT;
+            if (message_size * h > yextent) {
+                h = yextent / message_size;
+            }
+            if (h < MESSAGE_LINE_ROW_HEIGHT) {
+                h = MESSAGE_LINE_ROW_HEIGHT;
+            }
+        }
         const size_t msgextent = message_size * h;
         toppad = msgextent < yextent ? (yextent - msgextent) / 2 : 0; // top padding to centre message
         JADE_LOGD("ypct, yextent, msgextent, toppad: %u, %u, %u, %u", ypct, yextent, msgextent, toppad);

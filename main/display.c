@@ -811,10 +811,15 @@ void display_print_in_area(const char* st, int x, int y, const dispWin_t* const 
         y = ((cs->y2 - cs->y1 - fh) / 2) + cs->y1;
     }
 
+    // The Lao font (26px, room for stacked vowel/tone marks) is taller than many
+    // rows laid out for the 22px Latin font.  Rather than skip the text, let it
+    // overflow the row slightly (centred), as the marks rarely use the full height.
+    const bool lao_tall = (cfont.font == tft_LaoFont) && (fh > (cs->y2 - cs->y1));
+
     if (wrap && x < cs->x1) {
         x = cs->x1;
     }
-    if (y < cs->y1) {
+    if (y < cs->y1 && !lao_tall) {
         y = cs->y1;
     }
     if ((x > cs->x2) || (y > cs->y2)) {
@@ -829,7 +834,7 @@ void display_print_in_area(const char* st, int x, int y, const dispWin_t* const 
     tmpw = cfont.x_size;
     int tmph = cfont.y_size;
 
-    if ((TFT_Y + tmph - 1) > cs->y2) {
+    if ((TFT_Y + tmph - 1) > cs->y2 && !lao_tall) {
         return;
     }
 
