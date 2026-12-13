@@ -1,0 +1,89 @@
+name: Sabaidee firmware release
+
+# Builds the T-Display S3 firmware reproducibly, publishes it as a GitHub release
+# with SHA256SUMS, and deploys the web installer to GitHub Pages.
+#   - Push a tag like  sabaidee-v1.0.0  to make a release.
+#   - Or run it by hand (Actions tab -> Run workflow) for a test build (no release).
+
+on:
+  push:
+    tags: ['sabaidee-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # create the GitHub release
+  pages: write      # deploy the installer
+  id-token: write   # required by deploy-pages
+
+concurrency:
+  group: sabaidee-release
+  cancel-in-progress: false
+
+env:
+  # Same pinned build image Blockstream uses for official Jade builds
+  BUILD_IMAGE: blockstream/jade_builder@sha256:cbf0aabee7513dc8cad8f1d69a5e00f5b73bcd0965a44254627c0de4bfc8c4f2
+  EWT_VERSION: 10.5.2
+  EWT_TGZ_SHA256: 35681b4f1910a95f51a592ad9701f059ff60d2902ad94df9e1ad7ee59ab6b7ca
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          fetch-depth: 0          # git describe needs tags
+
+      - name: Reproducible build (pinned image)
+        run: |
+          docker run --rm -v "$PWD":/builds/sabaidee/jade "$BUILD_IMAGE" \
+            bash /builds/sabaidee/jade/tools/sabaidee_build.sh
+          sudo chown -R "$(id -u):$(id -g)" dist build
+
+      - name: Show hashes
+        run: cat dist/SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sabaidee-firmware
+          path: dist/
+
+      - name: Assemble installer site
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          cp installer/index.html installer/logo.png site/
+          cp dist/sabaidee-tdisplays3.bin dist/SHA256SUMS site/
+          sed "s/__VERSION__/$(cat dist/VERSION)/" installer/manifest.json > site/manifest.json
+          echo "${{ github.server_url }}/${{ github.repository }}" > site/source.txt
+          # self-host esp-web-tools, only if the npm tarball matches the pinned hash
+          npm pack "esp-web-tools@${EWT_VERSION}" --silent
+          echo "${EWT_TGZ_SHA256}  esp-web-tools-${EWT_VERSION}.tgz" | sha256sum -c -
+          tar xzf "esp-web-tools-${EWT_VERSION}.tgz"
+          cp -r package/dist/web site/esp-web-tools
+
+      - uses: actions/upload-pages-artifact@v3
+        if: startsWith(github.ref, 'refs/tags/sabaidee-v')
+        with:
+          path: site
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/sabaidee-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/sabaidee-tdisplays3.bin dist/sabaidee-tdisplays3-app.bin dist/SHA256SUMS \
+            --title "Sabaidee Bitcoin ${GITHUB_REF_NAME#sabaidee-}" \
+            --notes "Built by GitHub Actions from commit ${GITHUB_SHA} with the pinned build image. Verify: see docs/SABAIDEE_VERIFY_BUILD.md. SHA256: $(cat dist/SHA256SUMS | tr '\n' ' ')"
+
+  deploy-installer:
+    if: startsWith(github.ref, 'refs/tags/sabaidee-v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

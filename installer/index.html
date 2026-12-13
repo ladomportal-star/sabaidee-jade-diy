@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Sabaidee Bitcoin firmware</title>
+<!-- esp-web-tools 10.5.2, self-hosted (copied in by CI after a SHA256 check) -->
+<script type="module" src="esp-web-tools/install-button.js"></script>
+<style>
+  :root { --orange:#f7941d; --bg:#000000; --card:#161616; --text:#f2f2f2; --muted:#a8a8a8; --line:#2a2a2a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:32px 20px 64px; }
+  header { text-align:center; margin-bottom:28px; }
+  header img { width:min(360px,90%); height:auto; }
+  h1 { font-size:24px; font-weight:600; margin:12px 0 4px; }
+  h2 { font-size:18px; font-weight:600; margin:0 0 10px; }
+  .sub { color:var(--muted); margin:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:16px 0; }
+  .install { text-align:center; }
+  esp-web-install-button button, .btn { background:var(--orange); color:#111; border:0; border-radius:10px; padding:12px 26px; font-size:17px; font-weight:600; cursor:pointer; }
+  ol { padding-left:20px; margin:0; } li { margin:6px 0; }
+  code, .hash { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; background:#0f0f0f; border:1px solid var(--line); border-radius:6px; padding:2px 6px; word-break:break-all; }
+  .hash { display:block; padding:10px 12px; margin-top:6px; }
+  .warn { border-color:#5a3d10; background:#1d150a; }
+  .muted { color:var(--muted); font-size:14px; }
+  a { color:var(--orange); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo.png" alt="Sabaidee Bitcoin">
+    <h1>Firmware installer</h1>
+    <p class="sub">LilyGO T-Display S3 · version <span id="ver">…</span></p>
+  </header>
+
+  <section class="card install">
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Install Sabaidee Bitcoin</button>
+      <span slot="unsupported">Your browser can't install firmware. Open this page in Chrome or Edge on a computer.</span>
+      <span slot="not-allowed">This page must be opened over https.</span>
+    </esp-web-install-button>
+    <p class="muted">Works in Chrome or Edge on a computer. Not on phones or Safari.</p>
+  </section>
+
+  <section class="card">
+    <h2>How to install</h2>
+    <ol>
+      <li>Connect the T-Display S3 with a USB-C <strong>data</strong> cable.</li>
+      <li>Press <strong>Install Sabaidee Bitcoin</strong> and pick the device (usually "USB JTAG/serial").</li>
+      <li>If it doesn't connect: hold <strong>BOOT</strong>, tap <strong>RST</strong>, release BOOT, try again.</li>
+      <li>Allow "erase device". Wait until it says done, then press <strong>RST</strong>.</li>
+      <li>The Sabaidee Bitcoin logo appears. Follow the setup on the device.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Verify before you trust it</h2>
+    <p>This firmware is built automatically from the public source code. Anyone can rebuild it and must get exactly the same file.</p>
+    <p class="muted">SHA256 of the file this page installs:</p>
+    <span class="hash" id="sha">loading…</span>
+    <p class="muted" style="margin-top:12px">
+      Source code and step-by-step rebuild guide:
+      <a id="src" href="#">GitHub</a> (see <code>docs/SABAIDEE_VERIFY_BUILD.md</code>).
+      You can also download the file, check its SHA256, and flash it yourself.
+    </p>
+  </section>
+
+  <section class="card warn">
+    <h2>Important</h2>
+    <ol>
+      <li>Only install firmware from this page or that you built yourself. Fake firmware can steal your coins.</li>
+      <li>Installing erases the device. Make sure you have your recovery words first.</li>
+      <li>Devices locked with secure boot can't be flashed here – they update with OTA only.</li>
+      <li>Never type your recovery words into a website or computer.</li>
+    </ol>
+  </section>
+
+  <p class="muted" style="text-align:center">Sabaidee Bitcoin is based on the open-source Blockstream Jade firmware (GPLv3). It's been a while, sound money.</p>
+</main>
+<script>
+  fetch('manifest.json').then(r => r.json()).then(m => { document.getElementById('ver').textContent = m.version; }).catch(() => {});
+  fetch('SHA256SUMS').then(r => r.text()).then(t => {
+    const line = t.split('\n').find(l => l.trim().endsWith('sabaidee-tdisplays3.bin'));
+    document.getElementById('sha').textContent = line ? line.split(/\s+/)[0] : 'not available';
+  }).catch(() => { document.getElementById('sha').textContent = 'not available'; });
+  fetch('source.txt').then(r => r.text()).then(u => { const a = document.getElementById('src'); a.href = u.trim(); a.textContent = u.trim(); }).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Sabaidee Bitcoin (LilyGO T-Display S3)",
+  "version": "__VERSION__",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [{ "path": "sabaidee-tdisplays3.bin", "offset": 0 }]
+    }
+  ]
+}
