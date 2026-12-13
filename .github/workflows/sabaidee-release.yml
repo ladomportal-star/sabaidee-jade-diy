@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p site
-          cp installer/index.html installer/logo.png site/
+          cp installer/index.html installer/logo.png installer/*.jpg installer/*.woff2 site/
           cp dist/sabaidee-tdisplays3.bin dist/SHA256SUMS site/
           sed "s/__VERSION__/$(cat dist/VERSION)/" installer/manifest.json > site/manifest.json
           echo "${{ github.server_url }}/${{ github.repository }}" > site/source.txt

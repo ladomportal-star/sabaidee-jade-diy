@@ -746,7 +746,8 @@ void gui_make_activity_ex(gui_activity_t** ppact, const bool has_status_bar, con
     activity->status_bar = has_status_bar;
 
     if (title) {
-        activity->title = strdup(title);
+        // translate now, while 'title' is still the firmware's own text (see i18n.h)
+        activity->title = strdup(i18n_translate(title));
         JADE_ASSERT(activity->title);
     }
 
@@ -3139,7 +3140,7 @@ void gui_set_activity_title(gui_activity_t* activity, const char* title)
     if (activity->title) {
         free(activity->title);
     }
-    activity->title = strdup(title);
+    activity->title = strdup(i18n_translate(title)); // translate built-in titles only
 
     // If setting title for the current activity, update status bar
     const bool repaint = current_activity && activity == current_activity;

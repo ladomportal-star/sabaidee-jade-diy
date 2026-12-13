@@ -22,6 +22,8 @@ jlocale_t i18n_get_locale(void);
 bool i18n_is_lao(void);
 
 // Returns the translation for the current locale, or 'en' itself if none.
+// Only the firmware's own text (string literals in flash) is translated; text from
+// apps, addresses, passphrases and recovery words are always returned unchanged.
 const char* i18n_translate(const char* en);
 
 // True if the UTF-8 string contains Lao characters.

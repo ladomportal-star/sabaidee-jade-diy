@@ -17,6 +17,22 @@ static const i18n_entry_t LAO_TABLE[] = {
 
 static jlocale_t current_locale = LOCALE_EN;
 
+// SECURITY: only the firmware's own UI text is ever translated. String literals live in
+// the flash .rodata section, bounded by these linker symbols (ESP-IDF sections.ld).
+// Anything else - a message or transaction from an app, an address, the user's
+// passphrase, recovery words - is in RAM and is shown exactly as it is.
+// (esp_ptr_in_drom() is NOT used: on ESP32-S3 its range overlaps PSRAM heap.)
+#ifdef ESP_PLATFORM
+extern const char _rodata_start[];
+extern const char _rodata_end[];
+static inline bool is_builtin_text(const char* p) { return p >= _rodata_start && p < _rodata_end; }
+#else
+// Host unit tests: a test may install its own check
+static bool (*host_builtin_check)(const char*) = NULL;
+void i18n_test_set_builtin_check(bool (*check)(const char*)) { host_builtin_check = check; }
+static inline bool is_builtin_text(const char* p) { return host_builtin_check ? host_builtin_check(p) : true; }
+#endif
+
 void i18n_set_locale(const jlocale_t locale) { current_locale = (locale == LOCALE_LO) ? LOCALE_LO : LOCALE_EN; }
 
 jlocale_t i18n_get_locale(void) { return current_locale; }
@@ -30,7 +46,7 @@ static int compare_entry(const void* key, const void* elem)
 
 const char* i18n_translate(const char* en)
 {
-    if (current_locale != LOCALE_LO || !en || !*en) {
+    if (current_locale != LOCALE_LO || !en || !*en || !is_builtin_text(en)) {
         return en;
     }
     const i18n_entry_t* const entry
