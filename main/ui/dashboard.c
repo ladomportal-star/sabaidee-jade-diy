@@ -55,12 +55,13 @@ static const char* get_home_screen_title(const char* device_name)
     // Match the status-bar title column width from make_status_bar().
     const int title_width = (CONFIG_DISPLAY_WIDTH * HOME_SCREEN_STATUS_BAR_TITLE_WIDTH_PERCENT) / 100;
 
-    display_set_font(GUI_TITLE_FONT);
-    if (display_get_string_width(device_name) <= title_width || strncmp(device_name, "Jade ", strlen("Jade ")) != 0) {
+    // The Sabaidee Bitcoin logo is shown in the status bar, so drop the "Jade " prefix
+    // and show just the device ID. (The BLE/USB device name itself is unchanged so
+    // companion apps still recognise the device.)
+    (void)title_width;
+    if (strncmp(device_name, "Jade ", strlen("Jade ")) != 0) {
         return device_name;
     }
-
-    // Remove "Jade " prefix to allow the device ID to be shown.
     return device_name + strlen("Jade ");
 }
 

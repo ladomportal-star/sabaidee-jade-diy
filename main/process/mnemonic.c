@@ -1728,7 +1728,7 @@ void initialise_with_mnemonic(const bool temporary_restore, const bool force_qr_
         if (temporary_restore) {
             act = make_restore_mnemonic_activity(temporary_restore);
         } else {
-            const char* message[] = { "For setup instructions", "visit blockstream.com/", "jade" };
+            const char* message[] = { "Welcome to", "Sabaidee Bitcoin", "It's been a while, sound money" };
             if (await_continueback_activity(NULL, message, 3, true, "blkstrm.com/jade")) {
                 act = make_mnemonic_setup_type_activity();
             } else {

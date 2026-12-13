@@ -1870,7 +1870,7 @@ static void update_home_screen_item_highlight_color(gui_view_node_t* item)
 static void handle_display_theme(void)
 {
     static const char* THEME_NAMES[GUI_NUM_DISPLAY_THEMES]
-        = { "Jade Green", "Bitcoin Orange", "Liquid Blue", "Cypherpunk Black", "Open-Source Opal" };
+        = { "Sabaidee Orange", "Jade Green", "Liquid Blue", "Cypherpunk Black", "Open-Source Opal" };
     JADE_ASSERT(GUI_NUM_DISPLAY_THEMES < GUI_FLAGS_THEMES_MASK);
 
     const uint8_t initial_gui_flags = storage_get_gui_flags();

@@ -41,7 +41,9 @@ ESP_EVENT_DEFINE_BASE(GUI_EVENT);
 
 const color_t GUI_BLOCKSTREAM_JADE_GREEN = 0x4C04;
 const color_t GUI_BLOCKSTREAM_BUTTONBORDER_GREY = 0x0421;
-const color_t GUI_BLOCKSTREAM_HIGHTLIGHT_DEFAULT = GUI_BLOCKSTREAM_JADE_GREEN;
+// Sabaidee Bitcoin orange (247,148,29) as byte-swapped RGB565
+const color_t GUI_SABAIDEE_ORANGE = 0xA3F4;
+const color_t GUI_BLOCKSTREAM_HIGHTLIGHT_DEFAULT = 0xA3F4; // == GUI_SABAIDEE_ORANGE
 const color_t GUI_BLOCKSTREAM_HIGHTLIGHT_ORANGE = 0xE0D3;
 const color_t GUI_BLOCKSTREAM_HIGHTLIGHT_BLUE = 0xD318;
 const color_t GUI_BLOCKSTREAM_HIGHTLIGHT_DARKGREY = 0xA210;
@@ -221,7 +223,7 @@ static void make_status_bar(void)
     JADE_ASSERT(name_parent);
     JADE_ASSERT(name_parent->kind == FILL);
     JADE_ASSERT(name_alignment != GUI_ALIGN_CENTER);
-    gui_make_text_font(&status_bar.title, "Jade", TFT_WHITE, GUI_TITLE_FONT);
+    gui_make_text_font(&status_bar.title, "Sabaidee", TFT_WHITE, GUI_TITLE_FONT);
     gui_set_align(status_bar.title, name_alignment, GUI_ALIGN_MIDDLE);
     gui_set_parent(status_bar.title, name_parent);
 
@@ -244,7 +246,7 @@ void gui_set_highlight_color(const uint8_t theme)
 {
     switch (theme) {
     case 1:
-        gui_highlight_color = GUI_BLOCKSTREAM_HIGHTLIGHT_ORANGE;
+        gui_highlight_color = GUI_BLOCKSTREAM_JADE_GREEN;
         break;
     case 2:
         gui_highlight_color = GUI_BLOCKSTREAM_HIGHTLIGHT_BLUE;
@@ -256,7 +258,7 @@ void gui_set_highlight_color(const uint8_t theme)
         gui_highlight_color = GUI_BLOCKSTREAM_HIGHTLIGHT_LIGHTGREY;
         break;
     default:
-        gui_highlight_color = GUI_BLOCKSTREAM_HIGHTLIGHT_DEFAULT; // jade green
+        gui_highlight_color = GUI_BLOCKSTREAM_HIGHTLIGHT_DEFAULT; // sabaidee orange
         break;
     }
 }
@@ -3106,6 +3108,8 @@ gui_activity_t* gui_current_activity(void) { return current_activity; }
 extern const uint8_t splashstart[] asm("_binary_splash_bin_gz_start");
 extern const uint8_t splashend[] asm("_binary_splash_bin_gz_end");
 #endif
+extern const uint8_t brandsplashstart[] asm("_binary_sabaidee_splash_bin_gz_start");
+extern const uint8_t brandsplashend[] asm("_binary_sabaidee_splash_bin_gz_end");
 
 gui_activity_t* gui_display_splash(void)
 {
@@ -3118,7 +3122,9 @@ gui_activity_t* gui_display_splash(void)
         Picture* const pic = get_picture(splashstart, splashend);
         gui_make_picture(&splash_node, pic);
 #else
-        gui_make_text(&splash_node, "Jade DIY", TFT_WHITE);
+        // Sabaidee Bitcoin logo
+        Picture* const pic = get_picture(brandsplashstart, brandsplashend);
+        gui_make_picture(&splash_node, pic);
 #endif
         gui_set_align(splash_node, GUI_ALIGN_CENTER, GUI_ALIGN_MIDDLE);
         gui_set_parent(splash_node, act->root_node);

@@ -16,6 +16,9 @@ if (CONFIG_BOARD_TYPE_JADE_ANY)
     endif()
 endif()
 
+# Sabaidee Bitcoin brand splash (used on DIY boards)
+list(APPEND logo_files ${PROJECT_DIR}/logo/sabaidee_splash.bin.gz)
+
 if (CONFIG_DISPLAY_HEIGHT GREATER_EQUAL 170)
     list(APPEND logo_files ${PROJECT_DIR}/logo/statusbar_large.bin.gz)
 else()
