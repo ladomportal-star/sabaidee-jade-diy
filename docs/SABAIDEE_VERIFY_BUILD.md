@@ -13,7 +13,7 @@ contains nothing except the public code.
 ## 1. Get the exact source of the release
 
 ```bash
-git clone --recursive https://github.com/<OWNER>/<REPO>.git sabaidee
+git clone --recursive https://github.com/ladomportal-star/sabaidee-jade-diy.git sabaidee
 cd sabaidee
 git checkout sabaidee-v1.0.0          # the release tag you want to check
 git submodule update --init --recursive
