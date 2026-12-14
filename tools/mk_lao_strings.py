@@ -16,14 +16,20 @@ TSV = os.path.join(ROOT, 'i18n', 'lao.tsv')
 OUT = os.path.join(ROOT, 'main', 'i18n_lao_table.inc')
 
 def bip39_words():
-    for path in glob.glob(os.path.join(ROOT, 'components/libwally-core/upstream/src/data/wordlists/*.c')):
-        if 'english' in os.path.basename(path).lower() or 'bip39' in os.path.basename(path).lower():
-            return set(re.findall(r'"([a-z]+)"', open(path).read())) or None
+    """The 2048 English BIP39 words, from the libwally submodule (english.txt)."""
+    path = os.path.join(ROOT, 'components/libwally-core/upstream/src/data/wordlists/english.txt')
+    if os.path.exists(path):
+        words = set(w.strip() for w in open(path, encoding='utf-8') if w.strip())
+        if len(words) == 2048:
+            return words
     try:
         from mnemonic import Mnemonic
-        return set(Mnemonic('english').wordlist)
+        words = set(Mnemonic('english').wordlist)
+        if len(words) == 2048:
+            return words
     except Exception:
-        return None
+        pass
+    return None
 
 def allowed(ch):
     cp = ord(ch)
@@ -50,7 +56,8 @@ for n, line in enumerate(open(TSV, encoding='utf-8'), 1):
 
 words = bip39_words()
 if words is None:
-    print('WARNING: BIP39 wordlist not found - skipped recovery-word check', file=sys.stderr)
+    # SECURITY: never build without this check
+    errors.append('BIP39 wordlist not found (git submodule update --init components/libwally-core/upstream)')
 else:
     # Lookup is exact and case-sensitive, and the firmware only ever shows recovery
     # words in lowercase, so a key must never be exactly a (lowercase) BIP39 word.

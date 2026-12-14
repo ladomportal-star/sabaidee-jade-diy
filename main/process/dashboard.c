@@ -1,4 +1,5 @@
 #ifndef AMALGAMATED_BUILD
+#include "../i18n.h"
 #include "../bcur.h"
 #include "../button_events.h"
 #include "../descriptor.h"
@@ -698,8 +699,9 @@ static void offer_jade_reset(void)
 
     JADE_LOGI("User must enter: %s to reset all data", pinstr);
 
-    char confirm_msg[64];
-    const int ret = snprintf(confirm_msg, sizeof(confirm_msg), "Confirm reset: %s", pinstr);
+    char confirm_msg[64]; // room for Lao UTF-8
+    const int ret = snprintf(confirm_msg, sizeof(confirm_msg),
+        i18n_is_lao() ? "\xe0\xba\xa2\xe0\xba\xb7\xe0\xba\x99\xe0\xba\xa2\xe0\xba\xb1\xe0\xba\x99\xe0\xba\x81\xe0\xba\xb2\xe0\xba\x99\xe0\xba\xa5\xe0\xbb\x89\xe0\xba\xb2\xe0\xba\x87: %s" : "Confirm reset: %s", pinstr);
     JADE_ASSERT(ret > 0 && ret < sizeof(confirm_msg));
 
     digit_entry_t digit_entry = { .entry_type = DIGIT_ENTRY_PIN, .initial_state = RANDOM, .digits_shown = true };
@@ -1789,20 +1791,21 @@ static void handle_screen_brightness(void)
 static void update_idle_timeout_text(gui_view_node_t* timeout_text, const uint16_t timeout)
 {
     JADE_ASSERT(timeout_text);
-    char txt[16];
+    char txt[48]; // room for Lao UTF-8
+    const bool lao = i18n_is_lao();
 
     // Prefer to display in minutes
     if (timeout == UINT16_MAX) {
-        const int ret = snprintf(txt, sizeof(txt), "Disabled");
+        const int ret = snprintf(txt, sizeof(txt), "%s", lao ? "\xe0\xba\x9b\xe0\xba\xb4\xe0\xba\x94" : "Disabled");
         JADE_ASSERT(ret > 0 && ret < sizeof(txt));
     } else if (timeout == 60) {
-        const int ret = snprintf(txt, sizeof(txt), "1 minute");
+        const int ret = snprintf(txt, sizeof(txt), "%s", lao ? "1 \xe0\xba\x99\xe0\xba\xb2\xe0\xba\x97\xe0\xba\xb5" : "1 minute");
         JADE_ASSERT(ret > 0 && ret < sizeof(txt));
     } else if (timeout % 60 == 0) {
-        const int ret = snprintf(txt, sizeof(txt), "%u minutes", timeout / 60);
+        const int ret = snprintf(txt, sizeof(txt), lao ? "%u \xe0\xba\x99\xe0\xba\xb2\xe0\xba\x97\xe0\xba\xb5" : "%u minutes", timeout / 60);
         JADE_ASSERT(ret > 0 && ret < sizeof(txt));
     } else {
-        const int ret = snprintf(txt, sizeof(txt), "%u seconds", timeout);
+        const int ret = snprintf(txt, sizeof(txt), lao ? "%u \xe0\xba\xa7\xe0\xba\xb4\xe0\xba\x99\xe0\xba\xb2\xe0\xba\x97\xe0\xba\xb5" : "%u seconds", timeout);
         JADE_ASSERT(ret > 0 && ret < sizeof(txt));
     }
     gui_update_text(timeout_text, txt);
@@ -2662,10 +2665,11 @@ static void do_dashboard(jade_process_t* process, const keychain_t* const initia
     const uint8_t initial_userdata = keychain_get_userdata();
     const jade_msg_source_t initial_connection_selection = initialisation_source;
     const bool initial_show_connect_screen = show_connect_screen;
+    const jlocale_t initial_locale = i18n_get_locale(); // Sabaidee: rebuild home screen if language changes
 
     while (keychain_get() == initial_keychain && keychain_has_pin() == initial_has_pin
         && keychain_get_userdata() == initial_userdata && initial_show_connect_screen == show_connect_screen
-        && initialisation_source == initial_connection_selection) {
+        && initialisation_source == initial_connection_selection && i18n_get_locale() == initial_locale) {
         // If the last loop did something, ensure the current dashboard screen
         // is displayed. (Doing this too eagerly can either cause unnecessary
         // screen flicker or can cause the dashboard to overwrite other screens
