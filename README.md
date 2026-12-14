@@ -1,318 +1,195 @@
-# Jade Firmware Development
+<p align="center">
+  <img src="docs/images/logo.png" alt="Sabaidee Bitcoin logo" width="420">
+</p>
 
-* DO NOT ATTEMPT TO BUILD/FLASH WITH OFFICIAL BLOCKSTREAM JADE HARDWARE UNITS
+<h1 align="center">Sabaidee Bitcoin</h1>
 
-The below instructions are for developers with access to Jade development
-devices, or for those wanting to build and flash their own esp32/esp32s3
-DIY consumer devices such as M5Stack or TTGO T-Display boards.
+<p align="center">
+  A DIY Bitcoin hardware wallet for the <b>LilyGO T-Display S3</b>, built on the open-source
+  <a href="https://github.com/Blockstream/Jade">Blockstream Jade</a> firmware.<br>
+  Dice seed like Coldcard · English and Lao (ລາວ) · one-click install in your browser.
+</p>
 
-Official Blockstream Jade hardware units can only be updated via a supported
-companion app, or by using the [Firmware Update Instructions](./FWUPDATE.md).
+<p align="center">
+  <a href="https://ladomportal-star.github.io/sabaidee-jade-diy/"><b>➜ Open the web installer</b></a> ·
+  <a href="#how-to-flash">How to flash</a> ·
+  <a href="#check-it-yourself">Check it yourself</a> ·
+  <a href="https://github.com/ladomportal-star/sabaidee-jade-diy/actions/workflows/sabaidee-release.yml"><img src="https://github.com/ladomportal-star/sabaidee-jade-diy/actions/workflows/sabaidee-release.yml/badge.svg" alt="Build status"></a>
+</p>
 
-# DIY Hardware & Programming Notes
-For information about suitable DIY hardware, as well as suggested configuration
-profiles and notes on secure boot, see the [DIY Guide](./diy/)
+> [!WARNING]
+> This is a **DIY, test-stage** wallet. It has not had an independent security audit, the board has no
+> secure chip, and the browser build has secure boot **off**. Use it for learning and **small amounts**.
+> For larger savings, use an official hardware wallet or follow the [secure boot guide](docs/SABAIDEE_SECURE_BOOT.md).
 
-# Build dependencies
+---
 
-Cmake and ninja are needed to build Jade firmware images.
+## What it looks like
 
-On Debian based distributions, install with with:
+![Sabaidee Bitcoin screens: boot splash, home, setup type, welcome, dice entry, sign transaction](docs/images/screens-en.png)
 
-```
-sudo apt install cmake ninja-build
-```
+<details>
+<summary><b>Lao language screens (ພາສາລາວ)</b>: creating a wallet and the keyboards</summary>
 
-On MacOS:
+![Creating a wallet in Lao](docs/images/create-wallet-lao.png)
 
-```
-brew install cmake ninja
-```
+![Keyboards in Lao mode: recovery words stay A–Z](docs/images/keyboards-lao.png)
 
-Make sure to use a recent Python version (Python 3.11+) when running the
-commands below. Failure to do so may result in problems installing Python
-dependencies.
+</details>
 
-# Set up the build environment
+*Screens are simulations drawn with the device's own fonts; the real screen may differ slightly.*
 
-Jade requires the esp-idf SDK. You can use our docker image to build or
-install the esp-idf toolchain locally using the commands below.
+## What is different from Jade
 
-See the [Espressif official guide](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32/get-started/index.html)
-for more information on the available tooling.
+| | Jade original | Jade DIY | **Sabaidee Bitcoin** |
+|---|---|---|---|
+| Hardware | Blockstream device | Any supported ESP32 board | LilyGO T-Display S3 |
+| Camera / QR air-gap | Yes | Camera boards only | No (no camera) |
+| New wallet seed | Device randomness | Device randomness | Device, **or dice + device** (Coldcard method) |
+| Language | English | English | **English + Lao** |
+| Install | Signed updates in the app | Build and flash yourself | **One click in the browser** |
+| Secure boot | On from the factory | Up to you | Off in browser build; profiles ready |
 
-# Device targets
+The code that signs transactions and messages, stores keys, talks to the PIN server, and handles USB/Bluetooth
+is **Blockstream's code, unchanged** (0 lines changed). See every change yourself:
+[compare with Jade f68906d](https://github.com/ladomportal-star/sabaidee-jade-diy/compare/f68906d...master).
 
-There are currently four official Jade device targets:
-- jade: The original Jade 1.0 with a selection wheel.
-- jade_v1_1: Jade 1.1, with a rocker/jog-wheel instead of the selection wheel.
-- jade_v2: Jade Plus, with a larger screen and left/right selection buttons
-  instead of a wheel or rocker.
-- jade_v2c: Jade Core, Jade Plus without camera and battery.
+## What you need
 
-Change `jade` in any calls to the `switch_to.sh` script below to the
-appropriate device you wish to target from the list above.
+- **LilyGO T-Display S3** (ESP32-S3, 1.9" screen, 2 buttons).
+- A **USB-C data cable**. Many cheap cables only charge; if no port appears, try another cable.
+- A **computer** with **Chrome, Edge or Brave** (Windows, Mac, Linux or ChromeOS).
+  Phones, Safari and Firefox can't flash: they don't support Web Serial.
 
-# Serial port
+## How to flash
 
-The serial port pseudo-tty file for Jade access via USB is usually
-`/dev/ttyACM0` or `/dev/ttyUSB0` (or `/dev/cu.SLAB_USBtoUART` on MacOS).
+### Option 1: in your browser (easiest)
 
-In order to have permission to use USB to install firmware, your user should
-be in the `dialout` group on Debian based distributions. Other distributions
-may use a different group name: Check the group of the serial port pseudo-tty
-file using `ls -l` to determine the required group, e.g:
+![How to flash in 4 steps](docs/images/flash-steps.png)
 
-```
-$ ls -l /dev/ttyACM0
-crw-rw----+ 1 root dialout 166, 0 Apr 15 14:37 /dev/ttyACM0
-```
+1. Plug the T-Display S3 into your computer with the USB-C data cable.
+2. Open **https://ladomportal-star.github.io/sabaidee-jade-diy/** and pick **English** or **ລາວ**.
+3. Press **Install Sabaidee Bitcoin**, choose **USB JTAG/serial debug unit**, then **Connect**.
+4. Tick **Erase device**, press **Install**, and wait until it says the installation is complete.
+5. Press the **RST** button on the side of the board. The Sabaidee Bitcoin logo appears; follow the setup on screen.
 
-The group name (`dialout` here) is shown after the owner (`root`). You can check
-that `dialout` appears in your user groups by running:
+> [!TIP]
+> **No port in the list, or it won't connect?** Hold the **BOOT** button, tap **RST**, release **BOOT**,
+> then press Install again. Still nothing: try another cable or USB port, and close any other app that
+> uses the board (Arduino IDE, another browser tab, the Blockstream app).
 
-```
-$ groups
-docker libvirt dialout storage kvm wheel plugdev
-```
+> [!CAUTION]
+> Installing **erases the board**, including any wallet on it. Have your recovery words written down first.
+> Only install from this page, or from a file you built yourself. Fake firmware can steal your coins.
 
-If not present you should add your user to the group:
+### Option 2: from the command line (esptool)
 
-```
-sudo usermod -aG dialout $USER
-```
+For people who prefer a terminal, or whose browser can't flash.
 
-You should then login/logout or reboot for the group changes to take effect.
+```bash
+# 1. Download the firmware and its checksum
+curl -LO https://ladomportal-star.github.io/sabaidee-jade-diy/sabaidee-tdisplays3.bin
+curl -LO https://ladomportal-star.github.io/sabaidee-jade-diy/SHA256SUMS
 
-**NOTE**: For docker builds no group changes are usually required as the
-docker image is privileged.
+# 2. Check the file (must print "OK")
+sha256sum -c SHA256SUMS            # Mac: shasum -a 256 -c SHA256SUMS
 
-You should set the environment variable `JADESERIALPORT` to the Jade USB
-device to default its value when running development scripts.
-
-## Docker build environment
-
-NOTE: MacOS users should set up the environment locally as detailed below to
-avoid issues with device access. For more information see
-[this article](https://dev.to/rubberduck/using-usb-with-docker-for-mac-3fdd).
-
-Blockstream provides the `blockstream/jade_build` docker image which provides
-the idf tooling and other dependencies required to build. To run a shell inside
-the Jade development builder, use:
-
-```
-docker run -it blockstream/jade_build:latest bash
+# 3. Flash it (Python 3 needed)
+pip install esptool
+python -m esptool --chip esp32s3 erase_flash
+python -m esptool --chip esp32s3 --baud 460800 write_flash 0x0 sabaidee-tdisplays3.bin
 ```
 
-Run `get_idf` within this container to enable the idf tools.
+On Windows, check the file with `certutil -hashfile sabaidee-tdisplays3.bin SHA256` and compare it with `SHA256SUMS`
+by eye. If esptool can't find the board, add `--port COM5` (Windows) or `--port /dev/ttyACM0` (Linux), and use the
+BOOT/RST trick above. Press **RST** when it finishes.
 
-Alternately, the `docker-compose.yml` file in this repository can be used to
-work on the current respository source code from within the `jade_build`
-container.
+### Option 3: build it yourself
 
-```
-$ # Build the image and run a shell inside it
-$ docker compose run dev bash
-(docker)$ Set up idf environment
-(docker)$ get_idf
-(docker)# Make the serial device available to internal scripts, for example:
-(docker)$ export JADESERIALPORT=/dev/ttyACM0
-```
+Build the exact same file from source with Docker and compare the hash:
+[docs/SABAIDEE_VERIFY_BUILD.md](docs/SABAIDEE_VERIFY_BUILD.md).
+For a locked-down device with secure boot and flash encryption, see
+[docs/SABAIDEE_SECURE_BOOT.md](docs/SABAIDEE_SECURE_BOOT.md).
 
-You can then build and flash as detailed below.
+## After flashing: first setup
 
-## Local build environment
+1. Choose your language: **English** or **ລາວ** (change it later in Options → Settings → Language; once a wallet is unlocked: Options → Device → Settings → Language).
+2. **Begin Setup** creates 12 or 24 words from the device's randomness, exactly like Jade.
+   **Advanced Setup** lets you roll a real die (at least 50 rolls for 12 words, 99 for 24) mixed with the device's randomness.
+3. Write the words on paper (never a photo), then confirm them on the device.
+4. Connect a wallet app (below) and set your PIN.
+5. **Test your backup before adding money:** unlock and note the wallet fingerprint shown on the home screen (8 letters/numbers), do a factory reset,
+   restore from your words, and check the fingerprint is the same.
 
-Install the esp-idf SDK and required tools. From a checked-out Jade
-git repository, run the following commands:
+Recovery words are always shown in **English**, so they work in every other Bitcoin wallet.
 
-```
-$ export ESP_IDF_BRANCH=$(grep ESP_IDF_BRANCH Dockerfile | sed 's/.*=//g')
-$ mkdir ~/esp
-$ cd ~/esp
-$ git clone https://github.com/espressif/esp-idf.git
-$ cd esp-idf
-$ git checkout $ESP_IDF_BRANCH
-$ git submodule update --init --recursive
-$ ./install.sh --enable-gdbgui esp32 esp32s3
-$ python ./tools/idf_tools.py install qemu-xtensa
-```
+## Wallet apps
 
-Set up the idf environment to make the `idf.py` command available,
-and then install the Jade dependencies into the idf environment:
+Sabaidee still identifies itself as "Jade" over USB and Bluetooth, so Jade-compatible apps find it.
+It has no camera, so QR modes can't be used.
 
-```
-$ . ~/esp/esp-idf/export.sh
-$ pip install --require-hashes -r ./requirements.txt
-```
+| App | Desktop | Mobile | Connect Sabaidee by |
+|---|---|---|---|
+| Blockstream app | Yes | Yes | USB, Bluetooth |
+| Sparrow | Yes | No | USB |
+| Nunchuk | Yes | Yes | USB (desktop) |
+| Specter | Yes | No | USB |
+| Electrum | Yes | No | USB |
+| BlueWallet | Yes | Yes | Not possible (QR only) |
 
-You can then build and flash as detailed below.
+App list from Blockstream's [compatible companion apps](https://help.blockstream.com/blockstream-jade/set-up-transact-recover-your-wallet/download-a-companion-app-for-jade).
+Support for Sabaidee is expected, not yet tested app by app. Try each with a small amount first.
 
-# Build The firmware
+**Bluetooth** is off by default. To use it: unplug USB, then Options → (Device →) Settings → Bluetooth → enable,
+and allow Bluetooth/Nearby devices permissions for the app on your phone.
 
-First, you'll need the Jade source code including its sub-modules checked out:
+## Check it yourself
 
-```
-git clone --recursive https://github.com/Blockstream/Jade.git $HOME/jade
-cd $HOME/jade
-git submodule update --init --recursive
-```
+You don't need to trust us. In order of effort:
 
-Choose your configuration. For official Jade devices, the script `tools/switch_to.sh` allows
-choosing the device and features you want. Run `tools/switch_to.sh --help` to see the
-available options. A standard development Jade Plus build for example would use something
-like:
+1. **See every change**: [the compare page](https://github.com/ladomportal-star/sabaidee-jade-diy/compare/f68906d...master)
+   lists every file changed from Blockstream Jade.
+2. **Match the fingerprint**: the SHA-256 on the installer page must match `SHA256SUMS` from the
+   [latest build](https://github.com/ladomportal-star/sabaidee-jade-diy/actions/workflows/sabaidee-release.yml).
+3. **Test your backup** on the device (see first setup, step 5).
+4. **Rebuild the firmware** and compare the hash: [docs/SABAIDEE_VERIFY_BUILD.md](docs/SABAIDEE_VERIFY_BUILD.md).
+5. **Re-compute a dice seed offline** with [`tools/verify_dice_seed.py`](tools/verify_dice_seed.py)
+   (only if you chose "Record device random words" when creating the wallet).
 
-```
-$ ./tools/switch_to.sh jade_v2 --dev --log --jtag [--noradio]
-```
+<details>
+<summary><b>Security report</b>: what has been checked, and what is not proven yet</summary>
 
-For other devices, copy (and modify if desired) a suitable config from the `configs`
-directory to `sdkconfig.defaults`. You should also run e.g. `idf.py set-target esp32` or
-`idf.py set-target esp32s3` once initially to ensure you are targeting the correct
-toolchain for your hardware. So for example for the TTGO T-Display:
+![Security report](docs/images/security-report.png)
 
-```
-$ cp configs/sdkconfig_display_ttgo_tdisplay.defaults sdkconfig.defaults
-```
+</details>
 
-To build the firmware, run:
+## Troubleshooting
 
-```
-$ idf.py all
-```
+| Problem | Fix |
+|---|---|
+| No port appears | Use a data cable; hold BOOT, tap RST, release BOOT; try another USB port |
+| "Failed to connect" | Close Arduino IDE, other tabs or apps using the board, then retry |
+| Screen stays black after install | Press RST; if still black, flash again with **Erase device** ticked |
+| The app doesn't find the device | Unplug and replug; close other wallet apps; for Bluetooth, enable it on the device first |
+| Installer button doesn't work | Use Chrome, Edge or Brave on a computer (not a phone, Safari or Firefox) |
 
-To flash the resulting build to your device, run:
+## Project files
 
-```
-$ idf.py -p $JADESERIALPORT flash [monitor]
-```
+| Path | What it is |
+|---|---|
+| `main/` | Firmware (Jade, plus the Sabaidee changes) |
+| `i18n/lao.tsv` | Lao translations (English ⇥ Lao); edit here to improve wording |
+| `installer/` | The web installer page |
+| `tools/sabaidee_build.sh` | The build used by GitHub Actions |
+| `tools/verify_dice_seed.py` | Offline dice-seed checker |
+| `docs/SABAIDEE_*.md` | Rebuild and secure boot guides |
+| [`README-jade.md`](README-jade.md) | Blockstream's original developer README |
 
-Some hardware configurations (e.g. M5StickC-Plus) may not support the default baud
-rate and so won't be detected. If this occurs you can force a specific baud rate
-for flash/monitor by using the `-b` argument, e.g:
+## Licence and credits
 
-```
-idf.py -p $JADESERIALPORT -b 115200 flash [monitor]
-```
+Sabaidee Bitcoin is a fork of [Blockstream Jade](https://github.com/Blockstream/Jade), licensed under the
+[GNU GPL v3](LICENSE). The dice seed mix follows Coldcard's published method. The Lao font is made from
+Noto Sans Lao ([SIL Open Font License](i18n/NotoSansLao-OFL.txt)).
+Sabaidee Bitcoin is not made or endorsed by Blockstream or Coinkite.
 
-If you have errors relating to unknown bytes when flashing, place your device
-into download mode. This is device specific, for Jade development devices,
-turn off the device, then hold the select and power buttons for 10 seconds.
-Note the device screen will stay blank when in download mode.
-
-If you switch between JTAG and non-JTAG builds in particular, you will need to
-flash from download mode.
-
-If you flash multiple device types, or make changes to the sdkconfig.config file,
-delete the `sdkconfig` file that gets created from `sdkconfig.defaults` between
-builds. Otherwise, your changes will not get picked up when re-building/flashing
-the firmware.
-
-# Build customization
-
-Beyond the build configurations in the `configs/` directory, you can edit the config
-manually with the `menuconfig` tool:
-
-```
-$ idf.py menuconfig
-```
-
-**NOTE**: for any but the simplest CI-like build with no GUI, no camera, no
-user-interaction etc. it is recommended that PSRAM (available under
-`Component Config -> ESP-32 specific -> Support external SPI connected RAM`
-is available and enabled.
-
-# Run the tests
-
-Virtualenv and bluez-tools are required, you can install them on Debian
-based distributions with:
-
-```
-sudo apt install virtualenv bluez-tools
-```
-
-Then to run the tests:
-
-```
-$ cd $HOME/jade
-$ # Create and activate a Python virtualenv
-$ virtualenv -p python3 venv3
-$ source venv3/bin/activate
-$ pip install -r requirements.txt
-$ pip install -r pinserver/requirements.txt
-$ pip install pytest
-$ # Run the tests
-$ python test_jade.py --serialport $JADESERIALPORT
-$ pytest -v --device $JADESERIALPORT tests/
-$ # Cleanup
-$ deactivate
-```
-
-The tests require a CI build; this is a configuration that automatically
-accepts the default action without requiring user interaction. This is enabled using
-the `--ci` argument to `switch_to.sh` or by setting `CONFIG_DEBUG_UNATTENDED_CI=y`
-in sdkconfig.defaults.
-
-Debug support is also required to expose debug functions for testing. Use `--debug`
-or set `CONFIG_DEBUG_MODE=y` to enable this.
-
-# Emulator/Virtualizer (qemu in Docker)
-
-The firmware can be built and run under emulation via qemu:
-
-```
-$ # Build the default Jade emulation image (debug CI build)
-$ docker build -t jade-qemu -f Dockerfile.qemu .
-$
-$ # Pass switch_to.sh args via QEMU_CONFIG_ARGS, e.g. for a no-psram build:
-$ docker build -t jade-qemu -f Dockerfile.qemu . --build-arg QEMU_CONFIG_ARGS="--dev --ci"
-$
-$ # Pass `--build-arg QEMU_GDB="--gdb"` to enable gdb debugging.
-$
-$ # For a web-enabled 'virtual Jade':
-$ docker build -t jade-qemu -f Dockerfile.qemu . --build-arg QEMU_CONFIG_ARGS="--dev --psram --webdisplay"
-$
-$ # Point your browser to http://localhost:30122 to interface with the virtual Jade.
-$ # Replace --webdisplay with --webdisplay-larger for a larger display.
-```
-
-Run any of the above images with e.g.:
-
-```
-$ # Note you can remove `-p 30122:30122` if not using --webdisplay
-$ docker run --rm -p 30121:30121 -p 30122:30122 -it jade-qemu
-```
-
-The jadepy python package can talk to the emulated jade via serial over tcp.
-Pass the device string `"tcp:localhost:30121"` when connecting, e.g.:
-
-```
-python -c "from jadepy.jade import JadeAPI; jade = JadeAPI.create_serial(device='tcp:localhost:30121'); jade.connect(); print(jade.get_version_info()); jade.disconnect()"
-```
-
-# Reproducible Build
-
-See [REPRODUCIBLE.md](./REPRODUCIBLE.md) for instructions on locally reproducing the official Blockstream Jade firmware images (minus the Blockstream signature block).
-
-# DIY
-
-Seen working on M5 Stack gray/black/FIRE, M5 Stick Plus, Core 2, Core S3, LilyGO T-Display, T-DisplayS3, RPI Zero + display shield (via QEMU), and Desktop via Qemu (browser for display/webcam).
-
-# Client
-
-A python client is available to communicate with genuine or DIY Jade units:
-
-```
-pip install jade-client
-```
-
-This installs the `jadepy` directory from this repository.  See [jade-client-requirements.txt](./jade-client-requirements.txt) and [jade-client-requirements.txt.asc](./jade-client-requirements.txt.asc)
-
-# Firmware development
-
-See [libjade](./libjade/README.md) For a local build setup that allows for initial feature development and debugging off-device.
-
-# License
-
-The collection is subject to GPL3 but individual source components can be used under their specific licenses.
+*It's been a while, sound money.*
